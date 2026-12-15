@@ -4,7 +4,12 @@ title = "PloenWanWan Gitleaks Configuration"
 useDefault = true
 
 [[allowlists]]
-description = "อนุญาตเฉพาะไฟล์ฟอนต์ไบนารี WOFF2 ที่โฮสต์เอง (ไม่ใช่ความลับ)"
+description = "Allow non-sensitive localStorage key name"
+condition = "AND"
+targetRules = ["generic-api-key"]
 paths = [
-  "public/assets/fonts/.*\\.woff2$"
+  "public/js/config\\.js$"
+]
+regexes = [
+  "^ploenwanwan_prefs_v1$"
 ]
