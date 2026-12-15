@@ -65,7 +65,7 @@ jobs:
           docker run --rm --entrypoint "" \
             -v "${{ github.workspace }}:/repo" \
             ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            sh -c "git config --global --add safe.directory /repo && gitleaks git --redact --no-banner -c /repo/.gitleaks.toml /repo"
+            sh -c "git config --global --add safe.directory /repo && gitleaks git -v --redact --no-banner -c /repo/.gitleaks.toml /repo"
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
