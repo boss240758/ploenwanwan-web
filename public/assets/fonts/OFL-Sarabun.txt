@@ -1,0 +1,6 @@
+Font: Sarabun (Thai & Latin subsets, weights 400 and 700)
+Designer: Suppakit Chalermlarp / Cadson Demak
+License: SIL Open Font License, Version 1.1 (OFL-1.1)
+Official Repository: https://github.com/cadsondemak/Sarabun
+
+Self-hosted in this application for offline-first accessibility and zero third-party runtime requests.

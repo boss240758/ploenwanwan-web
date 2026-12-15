@@ -1,0 +1,111 @@
+name: Security Gates & Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# หลัก Least Privilege: กำหนดสิทธิ์เริ่มต้นอ่านได้อย่างเดียว
+permissions:
+  contents: read
+
+concurrency:
+  group: ploenwanwan-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security-gates:
+    name: Security Gates (OWASP / Supply Chain / A11y)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository (full history for Gitleaks)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install pinned devDependencies (npm ci)
+        run: npm ci
+
+      - name: Gate 1 - npm audit (Supply Chain)
+        run: npm audit --audit-level=moderate
+
+      - name: Gate 2 - OSV-Scanner (Vulnerability Database)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            ghcr.io/google/osv-scanner:v2.3.3 \
+            scan source -L /src/package-lock.json
+
+      - name: Setup Python 3.12 for Semgrep
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Gate 3 - Semgrep SAST (OWASP & Strict CSP Custom Rules)
+        run: |
+          python -m pip install --upgrade pip --quiet
+          pip install --quiet semgrep==1.189.0
+          semgrep scan --config security/semgrep-rules.yml --error --metrics=off public/
+
+      - name: Gate 4 - Gitleaks (Secret Detection)
+        run: |
+          docker run --rm --entrypoint "" \
+            -v "${{ github.workspace }}:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            sh -c "git config --global --add safe.directory /repo && gitleaks git --redact --no-banner -c /repo/.gitleaks.toml /repo"
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Gate 5 - Automated Security & Accessibility Tests (Playwright 13 tests)
+        run: npm test
+
+  deploy-cloudflare-pages:
+    name: Deploy public/ to Cloudflare Pages
+    runs-on: ubuntu-latest
+    needs: [security-gates]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Cloudflare secrets are configured
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+            echo "ERROR: กรุณาตั้งค่า CLOUDFLARE_API_TOKEN และ CLOUDFLARE_ACCOUNT_ID ใน GitHub Secrets ก่อนครับ"
+            exit 1
+          fi
+
+      - name: Ensure Cloudflare Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler@4 pages project create ploenwanwan --production-branch=main || true
+
+      - name: Deploy static public/ folder to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy public --project-name=ploenwanwan --branch=main

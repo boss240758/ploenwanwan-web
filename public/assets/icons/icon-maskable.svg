@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="สัญลักษณ์แอป เพลินวันวาน แบบ Maskable">
+  <rect width="512" height="512" fill="#FBF5E6"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#9C6B2C" stroke-width="12"/>
+  <path d="M256 132 C218 188 214 252 256 322 C298 252 294 188 256 132 Z" fill="#A8384B"/>
+  <path d="M256 322 C202 308 164 258 158 196 C202 208 236 246 256 322 Z" fill="#C95A6B"/>
+  <path d="M256 322 C310 308 348 258 354 196 C310 208 276 246 256 322 Z" fill="#C95A6B"/>
+  <path d="M256 330 C192 328 144 298 124 254 C170 252 216 276 256 330 Z" fill="#D98B48"/>
+  <path d="M256 330 C320 328 368 298 388 254 C342 252 296 276 256 330 Z" fill="#D98B48"/>
+  <circle cx="256" cy="242" r="18" fill="#F6D07A"/>
+  <path d="M168 354 Q256 386 344 354" fill="none" stroke="#5A3921" stroke-width="14" stroke-linecap="round"/>
+</svg>

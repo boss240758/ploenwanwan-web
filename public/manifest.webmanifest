@@ -1,0 +1,27 @@
+{
+  "name": "เพลินวันวาน — ศิลปวัฒนธรรมไทยสำหรับผู้สูงอายุ",
+  "short_name": "เพลินวันวาน",
+  "description": "สุนทรียะไทย คลายเหงา เพลินใจวัยเก๋า ออกแบบเพื่อผู้สูงอายุ ปลอดภัย ไม่เก็บข้อมูลส่วนบุคคล",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF5E6",
+  "theme_color": "#7A232D",
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

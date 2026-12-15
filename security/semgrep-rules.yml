@@ -1,0 +1,57 @@
+rules:
+  - id: ploenwanwan-no-dangerous-dom-sinks
+    languages: [javascript]
+    severity: ERROR
+    message: "ห้ามใช้ innerHTML, outerHTML, insertAdjacentHTML หรือ document.write ในโค้ดฝั่งแอป ให้ใช้ Pure DOM API (createEl/setText) เท่านั้น"
+    paths:
+      include:
+        - public/js/
+    pattern-either:
+      - pattern: $EL.innerHTML = $VAL
+      - pattern: $EL.outerHTML = $VAL
+      - pattern: $EL.insertAdjacentHTML(...)
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
+
+  - id: ploenwanwan-no-dynamic-code-exec
+    languages: [javascript]
+    severity: ERROR
+    message: "ห้ามใช้ eval(), new Function() หรือ setTimeout/setInterval แบบส่งสตริง (ขัด Strict CSP)"
+    paths:
+      include:
+        - public/js/
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: window.eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+
+  - id: ploenwanwan-no-inline-script-or-style-in-html
+    languages: [generic]
+    severity: ERROR
+    message: "ห้ามใช้ inline script, inline style หรือ inline event handler (on*) ในไฟล์ HTML (ขัด Strict CSP)"
+    paths:
+      include:
+        - public/**/*.html
+    pattern-regex: '(<script(?![^>]*\bsrc=)[^>]*>|\sstyle\s*=|\son[a-z]+\s*=)'
+
+  - id: ploenwanwan-no-unsafe-csp-directives
+    languages: [generic]
+    severity: ERROR
+    message: "ห้ามเปิดใช้ unsafe-inline หรือ unsafe-eval ในไฟล์ public/_headers"
+    paths:
+      include:
+        - public/_headers
+    pattern-regex: "(unsafe-inline|unsafe-eval)"
+
+  - id: ploenwanwan-no-third-party-urls-in-runtime
+    languages: [generic]
+    severity: ERROR
+    message: "ห้ามอ้างอิง URL ภายนอก (Third-Party/CDN) ในไฟล์ Runtime ภายใต้ public/"
+    paths:
+      include:
+        - public/**/*.html
+        - public/**/*.css
+        - public/**/*.js
+    pattern-regex: 'https?://(?!www\.w3\.org/2000/svg)[a-zA-Z0-9.-]+'

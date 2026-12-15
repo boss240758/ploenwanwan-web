@@ -1,0 +1,23 @@
+# แพ็กเกจและแคชฝั่ง Dev
+node_modules/
+npm-debug.log*
+
+# ความลับและไฟล์ตั้งค่าสภาพแวดล้อม (ห้ามขึ้น Git เด็ดขาด)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# รายงานผลการทดสอบชั่วคราว
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# ไฟล์ระบบปฏิบัติการและสคริปต์ตั้งต้นชั่วคราว
+.DS_Store
+Thumbs.db
+setup-step*.mjs

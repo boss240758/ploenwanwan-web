@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="khoy" data-font-size="large">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="เพลินวันวาน - แอปพลิเคชันศิลปวัฒนธรรมไทยสำหรับผู้สูงอายุ อ่านง่าย ฟังเพลิน ปลอดภัย ไม่เก็บข้อมูลส่วนบุคคล">
+  <meta name="theme-color" content="#7A232D">
+  <title>เพลินวันวาน — สุนทรียะไทย คลายเหงา เพลินใจวัยเก๋า</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-bar">
+        <div class="brand-identity">
+          <img
+            class="brand-logo"
+            src="./assets/icons/icon.svg"
+            alt="สัญลักษณ์ดอกบัวไทยของแอป เพลินวันวาน"
+            width="52"
+            height="52"
+          >
+          <div class="brand-text">
+            <h1 class="brand-title">เพลินวันวาน</h1>
+            <p class="brand-tagline">สุนทรียะไทย คลายเหงา เพลินใจวัยเก๋า</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-open-verify"
+          class="btn btn-outline btn-verify-shortcut"
+          data-view="verify"
+          aria-label="ตรวจเว็บจริง และข้อมูลเกี่ยวกับแอป"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3zm-1 14l-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 7z" fill="currentColor"></path>
+          </svg>
+          <span>ตรวจเว็บจริง</span>
+        </button>
+      </div>
+
+      <section class="a11y-toolbar" aria-label="แถบช่วยการอ่านและการมองเห็น">
+        <div class="a11y-group" role="group" aria-label="ปรับขนาดตัวอักษร">
+          <span class="a11y-label" id="font-size-label">ขนาดอักษร:</span>
+          <div class="a11y-btn-row">
+            <button
+              type="button"
+              class="a11y-btn"
+              data-set-font="large"
+              aria-pressed="true"
+              aria-label="ก ตัวอักษรขนาดใหญ่"
+            >ก</button>
+            <button
+              type="button"
+              class="a11y-btn"
+              data-set-font="xlarge"
+              aria-pressed="false"
+              aria-label="ก+ ตัวอักษรขนาดใหญ่มาก"
+            >ก+</button>
+            <button
+              type="button"
+              class="a11y-btn"
+              data-set-font="xxlarge"
+              aria-pressed="false"
+              aria-label="ก++ ตัวอักษรขนาดใหญ่พิเศษ"
+            >ก++</button>
+          </div>
+        </div>
+
+        <div class="a11y-group">
+          <button
+            type="button"
+            id="btn-toggle-theme"
+            class="a11y-btn a11y-btn--wide"
+            aria-pressed="false"
+          >สีจอ: กระดาษข่อย</button>
+        </div>
+
+        <div class="a11y-group">
+          <button
+            type="button"
+            id="btn-toggle-speech-rate"
+            class="a11y-btn a11y-btn--wide"
+            aria-pressed="false"
+          >เสียงอ่าน: ช้าสบายๆ</button>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <section class="card" aria-label="กำลังเตรียมหน้าจอ">
+      <h2 class="section-title">ยินดีต้อนรับสู่ชานเรือน เพลินวันวาน ครับ</h2>
+      <p class="body-text">กำลังจัดเตรียมเกร็ดศิลปวัฒนธรรมไทยประจำวันและการ์ดสวัสดีให้ท่านสักครู่นะครับ</p>
+    </section>
+
+    <noscript>
+      <section class="card card--notice" aria-label="แจ้งเตือนการใช้งาน JavaScript">
+        <h2 class="section-title">กรุณาเปิดใช้งาน JavaScript ในเบราว์เซอร์</h2>
+        <p class="body-text">
+          แอป เพลินวันวาน ใช้ JavaScript ภายในเครื่องของท่านเพื่ออ่านออกเสียงภาษาไทยและสร้างการ์ดสวัสดี
+          โดยไม่มีการเก็บข้อมูลส่วนตัว รหัสผ่าน หรือส่งข้อมูลออกนอกเครื่องแต่อย่างใดครับ
+        </p>
+      </section>
+    </noscript>
+  </main>
+
+  <nav class="bottom-nav" aria-label="เมนูหลักของแอป">
+    <div class="bottom-nav__inner">
+      <button
+        type="button"
+        class="bottom-nav__btn"
+        data-view="home"
+        aria-current="page"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z" fill="currentColor"></path>
+        </svg>
+        <span class="nav-label">หน้าแรก</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav__btn"
+        data-view="art"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.17-.6-1.6-.36-.42-.58-.96-.58-1.56 0-1.38 1.12-2.5 2.5-2.5H18c2.21 0 4-1.79 4-4 0-4.42-4.48-7.84-10-7.84zM6.5 11.5c-.83 0-1.5-.67-1.5-1.5S5.67 8.5 6.5 8.5 8 9.17 8 10s-.67 1.5-1.5 1.5zm3-4C8.67 7.5 8 6.83 8 6s.67-1.5 1.5-1.5S11 5.17 11 6s-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4.5 14.5 4.5 16 5.17 16 6s-.67 1.5-1.5 1.5zm3 4c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" fill="currentColor"></path>
+        </svg>
+        <span class="nav-label">ชมศิลป์</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav__btn"
+        data-view="game"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2 18h4v2h-4v-2z" fill="currentColor"></path>
+        </svg>
+        <span class="nav-label">ลับสมอง</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav__btn"
+        data-view="wisdom"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z" fill="currentColor"></path>
+        </svg>
+        <span class="nav-label">ภูมิปัญญา</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

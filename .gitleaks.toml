@@ -1,0 +1,10 @@
+title = "PloenWanWan Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "อนุญาตเฉพาะไฟล์ฟอนต์ไบนารี WOFF2 ที่โฮสต์เอง (ไม่ใช่ความลับ)"
+paths = [
+  '''public/assets/fonts/.*\.woff2$'''
+]

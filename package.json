@@ -1,0 +1,21 @@
+{
+  "name": "ploenwanwan-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "เพลินวันวาน - เว็บแอปพลิเคชันศิลปวัฒนธรรมไทยสำหรับผู้สูงอายุ (Senior-First Accessibility & Security-First)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test:security": "playwright test tests/security.spec.js",
+    "test:a11y": "playwright test tests/a11y.spec.js",
+    "test": "playwright test",
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0"
+  }
+}

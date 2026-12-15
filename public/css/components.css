@@ -1,0 +1,476 @@
+/*
+ * องค์ประกอบหน้าจอของแอป "เพลินวันวาน"
+ * ปุ่มกดทุกปุ่มต้องมีขนาดไม่ต่ำกว่า 56x56 px และมีระยะห่างกันชัดเจน
+ */
+
+/* --- ส่วนหัวและแถบช่วยการเข้าถึง --- */
+.app-header {
+  background-color: var(--bg-header);
+  border-bottom: 3px solid var(--border-color);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.app-header__inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.brand-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.brand-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.brand-tagline {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  margin-bottom: 0;
+}
+
+.a11y-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 2px solid var(--border-color);
+}
+
+.a11y-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.a11y-label {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.a11y-btn-row {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.a11y-btn {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: var(--font-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a11y-btn--wide {
+  padding: 10px 16px;
+}
+
+.a11y-btn[aria-pressed="true"] {
+  background-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 0 0 2px var(--bg-surface);
+}
+
+/* --- พื้นที่เนื้อหาหลัก --- */
+.app-main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) 128px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card--highlight {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+}
+
+.card--notice {
+  border-width: 3px;
+  border-color: var(--status-warn-border);
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+
+.section-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+
+.sub-title {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+.body-text {
+  font-size: var(--font-base);
+  color: var(--text-primary);
+}
+
+.muted-text {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface-alt);
+  color: var(--text-primary);
+  margin-bottom: var(--space-sm);
+}
+
+/* คลาสสีประจำวัน 7 วัน (แยกเป็นคลาส CSS แทนการใช้ inline style เพื่อผ่าน Strict CSP) */
+.day-theme-0 { border-left: 10px solid #9B2226; }
+.day-theme-1 { border-left: 10px solid #8A5A00; }
+.day-theme-2 { border-left: 10px solid #992652; }
+.day-theme-3 { border-left: 10px solid #1E663E; }
+.day-theme-4 { border-left: 10px solid #9E3E10; }
+.day-theme-5 { border-left: 10px solid #185485; }
+.day-theme-6 { border-left: 10px solid #5A2A82; }
+
+[data-theme="high-contrast"] .day-theme-0,
+[data-theme="high-contrast"] .day-theme-1,
+[data-theme="high-contrast"] .day-theme-2,
+[data-theme="high-contrast"] .day-theme-3,
+[data-theme="high-contrast"] .day-theme-4,
+[data-theme="high-contrast"] .day-theme-5,
+[data-theme="high-contrast"] .day-theme-6 {
+  border-left-color: var(--accent-gold);
+}
+
+/* --- ปุ่มกดขนาดใหญ่พิเศษ (>= 56px) --- */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.btn {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  font-weight: 700;
+  font-size: var(--font-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--accent-secondary);
+  color: var(--accent-on-secondary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background-color: var(--accent-secondary-hover);
+}
+
+.btn-outline {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-outline:hover {
+  background-color: var(--bg-surface-alt);
+}
+
+.btn-verify-shortcut {
+  font-size: var(--font-sm);
+  padding: 10px 16px;
+}
+
+.icon-svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* --- กล่องชวนคิดและแหล่งอ้างอิง --- */
+.reflection-box {
+  background-color: var(--bg-surface-alt);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.source-credit {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-sm);
+  margin-bottom: 0;
+}
+
+/* --- สตูดิโอสร้างการ์ดสวัสดีประจำวัน --- */
+.card-canvas-wrap {
+  margin: var(--space-md) 0;
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  background-color: var(--bg-surface-alt);
+}
+
+.greeting-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+
+.choice-btn {
+  min-height: var(--touch-min);
+  padding: 12px 16px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: var(--font-sm);
+}
+
+.choice-btn--center {
+  text-align: center;
+}
+
+.choice-btn[aria-pressed="true"] {
+  background-color: var(--accent-secondary);
+  color: var(--accent-on-secondary);
+  border-color: var(--border-strong);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: var(--font-base);
+}
+
+.text-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.status-banner {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--status-safe-border);
+  background-color: var(--status-safe-bg);
+  color: var(--status-safe-text);
+  font-weight: 700;
+  font-size: var(--font-sm);
+}
+
+.status-banner--warn {
+  border-color: var(--status-warn-border);
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+
+/* --- หน้าเกี่ยวกับและตรวจสอบเว็บจริง --- */
+.verify-box {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 3px solid var(--border-strong);
+  margin-bottom: var(--space-md);
+}
+
+.verify-box--official {
+  background-color: var(--status-safe-bg);
+  border-color: var(--status-safe-border);
+  color: var(--status-safe-text);
+}
+
+.verify-box--dev {
+  background-color: var(--status-warn-bg);
+  border-color: var(--status-warn-border);
+  color: var(--status-warn-text);
+}
+
+.verify-box--unverified {
+  background-color: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
+}
+
+.domain-display {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-strong);
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.safety-list {
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* --- แถบนำทางด้านล่าง (ตำแหน่งเดิมทุกหน้า ปุ่มใหญ่ชัดเจน) --- */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background-color: var(--bg-nav);
+  border-top: 3px solid var(--border-strong);
+  padding: 6px var(--space-xs);
+}
+
+.bottom-nav__inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.bottom-nav__btn {
+  min-height: 68px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.bottom-nav__btn:hover {
+  background-color: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+
+.bottom-nav__btn[aria-current="page"] {
+  background-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--border-strong);
+}
+
+.nav-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.nav-label {
+  font-size: var(--font-sm);
+  line-height: 1.2;
+}
+
+/* ปรับขนาดจอแท็บเล็ตและคอมพิวเตอร์ */
+@media (min-width: 768px) {
+  .app-main {
+    padding-top: var(--space-lg);
+  }
+  .bottom-nav__btn {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 64px;
+  }
+}

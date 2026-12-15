@@ -1,0 +1,120 @@
+/*
+ * ตัวแปรการออกแบบ (Design Tokens) สำหรับ "เพลินวันวาน"
+ * ออกแบบคอนทราสต์ระดับ WCAG AAA (>= 7:1) เพื่อถนอมสายตาผู้สูงอายุ
+ */
+
+:root,
+[data-theme="khoy"] {
+  /* สีพื้นหลังโทนกระดาษข่อยอบอุ่น ไม่จ้าแสบตา */
+  --bg-page: #FBF5E6;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F3E8CE;
+  --bg-header: #F5E9CE;
+  --bg-nav: #FFFFFF;
+
+  /* สีตัวอักษรคอนทราสต์สูงมาก (ระดับ AAA) */
+  --text-primary: #2B1B10;
+  --text-secondary: #4A3321;
+
+  /* สีเน้นศิลปะไทย (แดงชาดเข้ม / เขียวใบตองเข้ม / ทองขมิ้นเข้ม) */
+  --accent-primary: #7A232D;
+  --accent-primary-hover: #5E1A22;
+  --accent-on-primary: #FFFFFF;
+
+  --accent-secondary: #1B4D3E;
+  --accent-secondary-hover: #133A2E;
+  --accent-on-secondary: #FFFFFF;
+
+  --accent-gold: #784B00;
+  --border-color: #9C7D56;
+  --border-strong: #5A3921;
+
+  /* เส้นโฟกัสคีย์บอร์ดชัดเจน */
+  --focus-ring: #0B4F9C;
+
+  /* สีสถานะสำหรับหน้าตรวจเว็บจริงและการแจ้งเตือน */
+  --status-safe-bg: #E6F4EA;
+  --status-safe-border: #1B5E38;
+  --status-safe-text: #134729;
+
+  --status-warn-bg: #FFF3D1;
+  --status-warn-border: #8A5200;
+  --status-warn-text: #5E3600;
+
+  --status-danger-bg: #FDE8E8;
+  --status-danger-border: #8A151B;
+  --status-danger-text: #751116;
+
+  /* ระยะห่าง มุมโค้ง และขนาดปุ่มขั้นต่ำ */
+  --touch-min: 56px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 18px;
+  --space-lg: 24px;
+  --shadow-card: 0 2px 8px rgba(43, 27, 16, 0.1);
+}
+
+/* โหมดคอนทราสต์สูงพิเศษ (สำหรับผู้ที่มีปัญหาสายตาเลือนรางหรือแพ้แสงสว่าง) */
+[data-theme="high-contrast"] {
+  --bg-page: #000000;
+  --bg-surface: #121212;
+  --bg-surface-alt: #1F1F1F;
+  --bg-header: #0D0D0D;
+  --bg-nav: #0D0D0D;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFF08A;
+
+  --accent-primary: #FFE600;
+  --accent-primary-hover: #FFF266;
+  --accent-on-primary: #000000;
+
+  --accent-secondary: #7CFFB2;
+  --accent-secondary-hover: #B3FFD2;
+  --accent-on-secondary: #000000;
+
+  --accent-gold: #FFE600;
+  --border-color: #FFFFFF;
+  --border-strong: #FFE600;
+
+  --focus-ring: #00E5FF;
+
+  --status-safe-bg: #0B2E1A;
+  --status-safe-border: #7CFFB2;
+  --status-safe-text: #FFFFFF;
+
+  --status-warn-bg: #332600;
+  --status-warn-border: #FFE600;
+  --status-warn-text: #FFFFFF;
+
+  --status-danger-bg: #3B0A0D;
+  --status-danger-border: #FF8A8A;
+  --status-danger-text: #FFFFFF;
+
+  --shadow-card: none;
+}
+
+/* ระบบปรับขนาดตัวอักษร 3 ระดับสำหรับผู้สูงอายุ */
+[data-font-size="large"] {
+  --font-sm: 1.125rem;   /* 18px */
+  --font-base: 1.25rem;  /* 20px */
+  --font-lg: 1.5rem;     /* 24px */
+  --font-xl: 1.85rem;    /* ~29.6px */
+}
+
+[data-font-size="xlarge"] {
+  --font-sm: 1.25rem;    /* 20px */
+  --font-base: 1.5rem;   /* 24px */
+  --font-lg: 1.75rem;    /* 28px */
+  --font-xl: 2.15rem;    /* ~34.4px */
+}
+
+[data-font-size="xxlarge"] {
+  --font-sm: 1.4rem;     /* 22.4px */
+  --font-base: 1.75rem;  /* 28px */
+  --font-lg: 2rem;       /* 32px */
+  --font-xl: 2.4rem;     /* ~38.4px */
+}

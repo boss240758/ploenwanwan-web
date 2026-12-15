@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="สัญลักษณ์แอป เพลินวันวาน">
+  <rect width="512" height="512" rx="96" fill="#FBF5E6"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#9C6B2C" stroke-width="14"/>
+  <rect x="48" y="48" width="416" height="416" rx="58" fill="none" stroke="#C89B54" stroke-width="5"/>
+  <!-- กลีบดอกบัวไทย -->
+  <path d="M256 108 C210 176 204 252 256 336 C308 252 302 176 256 108 Z" fill="#A8384B"/>
+  <path d="M256 336 C192 318 148 258 142 184 C194 198 234 244 256 336 Z" fill="#C95A6B"/>
+  <path d="M256 336 C320 318 364 258 370 184 C318 198 278 244 256 336 Z" fill="#C95A6B"/>
+  <path d="M256 346 C180 344 122 308 98 256 C154 254 208 282 256 346 Z" fill="#D98B48"/>
+  <path d="M256 346 C332 344 390 308 414 256 C358 254 304 282 256 346 Z" fill="#D98B48"/>
+  <!-- ฐานบัวและเกสรทอง -->
+  <circle cx="256" cy="242" r="20" fill="#F6D07A"/>
+  <path d="M148 372 Q256 410 364 372" fill="none" stroke="#5A3921" stroke-width="16" stroke-linecap="round"/>
+</svg>
