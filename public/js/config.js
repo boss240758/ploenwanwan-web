@@ -6,7 +6,7 @@
 export const APP_CONFIG = Object.freeze({
   APP_NAME: 'เพลินวันวาน',
   APP_TAGLINE: 'สุนทรียะไทย คลายเหงา เพลินใจวัยเก๋า',
-  APP_VERSION: '0.1.0-m1',
+  APP_VERSION: '0.2.0-m2',
   OFFICIAL_HOSTNAME: 'ploenwanwan.pages.dev',
   DEV_HOSTNAMES: Object.freeze(['localhost', '127.0.0.1']),
   STORAGE_KEY_PREFS: 'ploenwanwan_prefs_v1',

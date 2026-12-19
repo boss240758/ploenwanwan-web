@@ -234,4 +234,38 @@ test.describe('Security Controls - เพลินวันวาน', () => {
     expect(await page.locator('input[type="password"]').count()).toBe(0);
     expect(externalRequests).toEqual([]);
   });
+  test('8. มุมชมศิลป์และมุมลับสมองทำงานปลอดเครือข่ายภายนอก ไม่มี Error และไม่ละเมิด Strict CSP', async ({ page }) => {
+    const pageErrors = [];
+    const externalRequests = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('request', (req) => {
+      const url = req.url();
+      if (!url.startsWith('http://127.0.0.1:4173/') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto('/');
+
+    // ทดสอบมุมชมศิลป์
+    await page.click('.bottom-nav__btn[data-view="art"]');
+    await expect(page.locator('#art-tour-heading')).toBeVisible();
+    await expect(page.locator('#art-tour-canvas')).toBeVisible();
+    await page.click('#btn-art-next');
+    await expect(page.locator('#art-tour-heading')).toContainText('ลายประจำยาม');
+    await page.click('#btn-art-ambient');
+    await page.click('#btn-art-ambient');
+
+    // ทดสอบมุมลับสมองทั้ง 2 หมวด
+    await page.click('.bottom-nav__btn[data-view="game"]');
+    await expect(page.locator('#game-main-heading')).toBeVisible();
+    await page.locator('.game-choice-btn').first().click();
+    await expect(page.locator('#game-feedback-box')).toBeVisible();
+
+    await page.click('#btn-mode-patterns');
+    await expect(page.locator('#game-motif-canvas')).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
 });
