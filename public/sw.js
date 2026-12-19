@@ -1,13 +1,10 @@
 /**
- * Service Worker ของแอป "เพลินวันวาน" (Security-First Allowlist Cache)
- * มาตรการความปลอดภัย:
- * 1. จำกัด Scope อยู่ที่ '/' และรองรับเฉพาะคำขอภายในโดเมนตัวเอง (same-origin) เท่านั้น
- * 2. แคชเฉพาะรายการ Static Asset ที่ระบุใน STATIC_ASSET_LIST ตายตัว
- * 3. ตรวจเวอร์ชันแคชและลบแคชรุ่นเก่าออกอัตโนมัติเมื่อเปิดใช้งานรุ่นใหม่
- * 4. ห้ามแคชคำขอที่มี Query String, คำขอนอกโดเมน หรือข้อมูลของผู้ใช้โดยเด็ดขาด
+ * Service Worker ของแอป "เพลินวันวาน" (Milestone 2 — Allowlist Static Cache v2)
+ * - จำกัด Scope อยู่ที่ '/' และรองรับเฉพาะคำขอภายในโดเมนตัวเอง (same-origin)
+ * - อัปเดตเวอร์ชันแคชเป็น v2 และลบแคชรุ่นเก่า (v1) ออกอัตโนมัติ
  */
 
-const CACHE_VERSION = 'ploenwanwan-static-v1';
+const CACHE_VERSION = 'ploenwanwan-static-v2';
 
 const STATIC_ASSET_LIST = [
   '/',
@@ -30,8 +27,13 @@ const STATIC_ASSET_LIST = [
   '/js/security/validators.js',
   '/js/services/storage.js',
   '/js/services/speech.js',
+  '/js/services/audio.js',
+  '/js/services/art-renderer.js',
   '/js/data/culture.js',
+  '/js/data/m2-content.js',
   '/js/views/home.js',
+  '/js/views/art.js',
+  '/js/views/game.js',
   '/js/views/verify.js'
 ];
 
@@ -59,8 +61,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-
-  // รองรับเฉพาะเมธอด GET เท่านั้น
   if (req.method !== 'GET') {
     return;
   }
@@ -72,12 +72,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // บล็อกการแคชคำขอจากโดเมนภายนอก และไม่แคช URL ที่มี Query String
   if (url.origin !== self.location.origin || url.search !== '') {
     return;
   }
 
-  // แคชและให้บริการเฉพาะไฟล์ในรายการ Allowlist เท่านั้น
   if (!STATIC_ASSET_SET.has(url.pathname)) {
     return;
   }

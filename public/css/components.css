@@ -474,3 +474,39 @@
     min-height: 64px;
   }
 }
+
+
+/* --- Milestone 2: มุมชมศิลป์และมุมลับสมอง --- */
+.art-canvas-wrap {
+  margin: var(--space-md) 0;
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface-alt);
+}
+
+.art-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.game-choice-btn {
+  min-height: 64px;
+  font-size: var(--font-base);
+  line-height: 1.45;
+}
+
+.game-choice-btn--correct {
+  background-color: var(--status-safe-bg);
+  color: var(--status-safe-text);
+  border-color: var(--status-safe-border);
+  border-width: 3px;
+}
+
+.game-choice-btn--tried {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  border-color: var(--status-warn-border);
+  border-width: 3px;
+}

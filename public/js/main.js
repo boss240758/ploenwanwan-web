@@ -1,8 +1,9 @@
 /**
- * ตัวควบคุมหลักของแอปพลิเคชัน "เพลินวันวาน"
+ * ตัวควบคุมหลักของแอปพลิเคชัน "เพลินวันวาน" (Milestone 2)
  * - เริ่มต้น Trusted Types ทันที
  * - ไม่รับ URL Parameter/Hash แปลกปลอมมาประมวลผล (ล้างทิ้งอย่างปลอดภัย)
- * - ใช้ Pure DOM API 100% ควบคุมแถบ Accessibility และสลับมุมหน้าจอ
+ * - เชื่อมต่อครบ 3 มุมพร้อมใช้ (หน้าแรก, ชมศิลป์, ลับสมอง) + หน้าตรวจเว็บจริง
+ * - หยุดทั้งเสียงอ่านและเสียงระนาดบรรเลงอัตโนมัติทุกครั้งที่สลับหน้าจอ
  */
 import { APP_CONFIG, logDevError } from './config.js';
 import { clearEl, createEl, setText } from './security/dom.js';
@@ -10,22 +11,13 @@ import { initTrustedTypes, toSafeScriptURL } from './security/trusted-types.js';
 import { hasUntrustedUrlParams, validateViewName } from './security/validators.js';
 import { loadPreferences, resetPreferences, savePreferences } from './services/storage.js';
 import { stopSpeaking } from './services/speech.js';
+import { stopAmbientThaiMelody } from './services/audio.js';
 import { createHomeView } from './views/home.js';
+import { createArtView } from './views/art.js';
+import { createGameView } from './views/game.js';
 import { createVerifyView } from './views/verify.js';
 
 const UPCOMING_VIEWS = Object.freeze({
-  art: {
-    badge: 'กำลังจัดเตรียมในระยะที่ 2 (Milestone 2)',
-    title: 'มุมชมศิลป์และฟังเพลิน',
-    description:
-      'เร็วๆ นี้ท่านจะได้ชมความงดงามของลายไทย จิตรกรรมฝาผนัง และสถาปัตยกรรมทีละจุด พร้อมเสียงบรรยายช้าๆ และเสียงระนาดบรรเลงเบาๆ คลายเหงาครับ'
-  },
-  game: {
-    badge: 'กำลังจัดเตรียมในระยะที่ 2 (Milestone 2)',
-    title: 'มุมลับสมองวิถีไทย',
-    description:
-      'เร็วๆ นี้ท่านจะได้เพลิดเพลินกับเกมทายสุภาษิตคำพังเพยและทายลวดลายไทยแบบไม่จับเวลา ไม่กดดัน เพื่อช่วยบริหารความจำอย่างมีความสุขครับ'
-  },
   wisdom: {
     badge: 'กำลังจัดเตรียมในระยะที่ 3 (Milestone 3)',
     title: 'มุมบันทึกเสียงภูมิปัญญา',
@@ -83,12 +75,12 @@ function applyPreferencesToUI(prefs) {
 }
 
 /**
- * สร้างหน้าจอแจ้งสถานะอย่างสุภาพสำหรับมุมที่จะเปิดใน Milestone 2 และ 3
- * @param {'art' | 'game' | 'wisdom'} viewKey
+ * สร้างหน้าจอแจ้งสถานะอย่างสุภาพสำหรับมุมที่จะเปิดใน Milestone 3
+ * @param {'wisdom'} viewKey
  * @returns {HTMLElement}
  */
 function createUpcomingView(viewKey) {
-  const info = UPCOMING_VIEWS[viewKey] || UPCOMING_VIEWS.art;
+  const info = UPCOMING_VIEWS[viewKey] || UPCOMING_VIEWS.wisdom;
   const btnBack = createEl('button', {
     className: 'btn btn-primary',
     text: 'กลับไปหน้าแรกและสร้างการ์ดสวัสดี',
@@ -122,6 +114,7 @@ function createUpcomingView(viewKey) {
 function navigateToView(requestedView, shouldFocusMain = true) {
   const safeView = validateViewName(requestedView);
   stopSpeaking();
+  stopAmbientThaiMelody();
   currentView = safeView;
 
   const mainEl = document.getElementById('main-content');
@@ -131,13 +124,17 @@ function navigateToView(requestedView, shouldFocusMain = true) {
 
   clearEl(mainEl);
 
+  const sharedContext = {
+    getSpeechRate: () => currentPrefs.speechRate,
+    announce: announceStatus
+  };
+
   if (safeView === 'home') {
-    mainEl.appendChild(
-      createHomeView({
-        getSpeechRate: () => currentPrefs.speechRate,
-        announce: announceStatus
-      })
-    );
+    mainEl.appendChild(createHomeView(sharedContext));
+  } else if (safeView === 'art') {
+    mainEl.appendChild(createArtView(sharedContext));
+  } else if (safeView === 'game') {
+    mainEl.appendChild(createGameView(sharedContext));
   } else if (safeView === 'verify') {
     mainEl.appendChild(
       createVerifyView({
@@ -150,10 +147,9 @@ function navigateToView(requestedView, shouldFocusMain = true) {
       })
     );
   } else {
-    mainEl.appendChild(createUpcomingView(safeView));
+    mainEl.appendChild(createUpcomingView('wisdom'));
   }
 
-  // อัปเดตปุ่มเมนูด้านล่าง
   const navButtons = document.querySelectorAll('.bottom-nav__btn');
   navButtons.forEach((btn) => {
     const viewName = btn.getAttribute('data-view');
@@ -206,11 +202,11 @@ function bindGlobalControls() {
   const rateBtn = document.getElementById('btn-toggle-speech-rate');
   if (rateBtn) {
     rateBtn.addEventListener('click', () => {
-      const nextRate = currentPrefs.speechRate === 0.75 ? 1.0 : 0.75;
+      const nextRate = currentPrefs.speechRate === 0.88 ? 1.0 : 0.88;
       const { prefs } = savePreferences({ speechRate: nextRate });
       applyPreferencesToUI(prefs);
       announceStatus(
-        prefs.speechRate === 0.75 ? 'ตั้งความเร็วเสียงอ่านเป็นช้าสบายๆ แล้วครับ' : 'ตั้งความเร็วเสียงอ่านเป็นปกติแล้วครับ'
+        prefs.speechRate === 0.88 ? 'ตั้งความเร็วเสียงอ่านเป็นช้าสบายๆ แล้วครับ' : 'ตั้งความเร็วเสียงอ่านเป็นปกติแล้วครับ'
       );
     });
   }

@@ -6,13 +6,13 @@ import { APP_CONFIG } from '../config.js';
 
 export const ALLOWED_FONT_SIZES = Object.freeze(['large', 'xlarge', 'xxlarge']);
 export const ALLOWED_THEMES = Object.freeze(['khoy', 'high-contrast']);
-export const ALLOWED_SPEECH_RATES = Object.freeze([0.75, 1.0]);
+export const ALLOWED_SPEECH_RATES = Object.freeze([0.88, 1.0]);
 export const ALLOWED_VIEWS = Object.freeze(['home', 'art', 'game', 'wisdom', 'verify']);
 
 export const DEFAULT_PREFS = Object.freeze({
   fontSize: 'large',
   theme: 'khoy',
-  speechRate: 0.75
+  speechRate: 0.88
 });
 
 /**

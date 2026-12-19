@@ -1,14 +1,15 @@
 /**
  * บริการอ่านออกเสียงภาษาไทย (Web Speech API ภายในเครื่องผู้ใช้)
+ * - ปรับปรุง Milestone 2: เกลาข้อความภาษาไทยก่อนอ่านเพื่อลดการหยุดเว้นคำถี่เกินไป
+ * - รองรับเหตุการณ์ voiceschanged เพื่อเลือกเสียงภาษาไทยที่เป็นธรรมชาติที่สุดในอุปกรณ์
  * - ไม่ส่งข้อความออกไปยังเซิร์ฟเวอร์ภายนอก
- * - รองรับการปรับความเร็วเสียงช้าสบายๆ (0.75x) และปกติ (1.0x)
- * - แสดงข้อความแจ้งเตือนภาษาไทยสุภาพ ไม่เปิดเผยรายละเอียด Error ภายใน
  */
 import { logDevError } from '../config.js';
 import { ALLOWED_SPEECH_RATES, sanitizePlainText } from '../security/validators.js';
 
 const MAX_SPEECH_LENGTH = 1500;
 let activeUtterance = null;
+let cachedVoices = [];
 
 /**
  * ตรวจสอบว่าเบราว์เซอร์รองรับการอ่านออกเสียงหรือไม่
@@ -23,6 +24,61 @@ export function isSpeechSupported() {
 }
 
 /**
+ * โหลดและเก็บรายการเสียงพูดในเครื่องเมื่อเบราว์เซอร์พร้อม
+ */
+function refreshVoices() {
+  if (!isSpeechSupported()) {
+    return;
+  }
+  try {
+    const list = window.speechSynthesis.getVoices();
+    if (Array.isArray(list) && list.length > 0) {
+      cachedVoices = list;
+    }
+  } catch (error) {
+    logDevError('Unable to refresh speech voices', error);
+  }
+}
+
+if (isSpeechSupported() && typeof window.speechSynthesis.addEventListener === 'function') {
+  refreshVoices();
+  window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+}
+
+/**
+ * ให้คะแนนเสียงภาษาไทยเพื่อเลือกเสียงที่อ่านต่อเนื่องและเป็นธรรมชาติที่สุด
+ * @param {SpeechSynthesisVoice} voice
+ * @returns {number}
+ */
+function scoreThaiVoice(voice) {
+  if (!voice || !voice.lang) {
+    return -1;
+  }
+  const lang = voice.lang.toLowerCase();
+  if (!lang.startsWith('th')) {
+    return -1;
+  }
+
+  let score = lang === 'th-th' ? 20 : 10;
+  const name = (voice.name || '').toLowerCase();
+
+  if (name.includes('natural') || name.includes('neural')) {
+    score += 30;
+  }
+  if (name.includes('premwadee') || name.includes('niwat') || name.includes('kanya')) {
+    score += 20;
+  }
+  if (name.includes('google')) {
+    score += 15;
+  }
+  if (voice.localService) {
+    score += 5;
+  }
+
+  return score;
+}
+
+/**
  * เลือกเสียงพูดภาษาไทยที่ดีที่สุดที่มีอยู่ในอุปกรณ์ผู้ใช้
  * @returns {SpeechSynthesisVoice | null}
  */
@@ -31,23 +87,47 @@ function pickThaiVoice() {
     return null;
   }
 
-  try {
-    const voices = window.speechSynthesis.getVoices();
-    if (!Array.isArray(voices) || voices.length === 0) {
-      return null;
-    }
-
-    const exactThai = voices.find((v) => v.lang && v.lang.toLowerCase() === 'th-th');
-    if (exactThai) {
-      return exactThai;
-    }
-
-    const anyThai = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('th'));
-    return anyThai || null;
-  } catch (error) {
-    logDevError('Unable to enumerate speech voices', error);
+  refreshVoices();
+  if (cachedVoices.length === 0) {
     return null;
   }
+
+  let bestVoice = null;
+  let bestScore = -1;
+
+  for (const voice of cachedVoices) {
+    const score = scoreThaiVoice(voice);
+    if (score > bestScore) {
+      bestScore = score;
+      bestVoice = voice;
+    }
+  }
+
+  return bestVoice;
+}
+
+/**
+ * เกลาข้อความภาษาไทยก่อนส่งเข้าเสียงอ่านเพื่อให้อ่านลื่นไหลต่อเนื่อง ไม่สะดุดหรือเว้นคำถี่เกินไป
+ * @param {string} rawText
+ * @returns {string}
+ */
+export function prepareSpeechText(rawText) {
+  const cleaned = sanitizePlainText(rawText, MAX_SPEECH_LENGTH);
+  if (!cleaned) {
+    return '';
+  }
+
+  return cleaned
+    .replace(/พ\.ศ\./g, 'พุทธศักราช ')
+    .replace(/ค\.ศ\./g, 'คริสต์ศักราช ')
+    .replace(/ฯลฯ/g, 'และอื่นๆ')
+    .replace(/["'“”‘’()\[\]]/g, '')
+    .replace(/[•—–|:;]/g, ' ')
+    .replace(/\s+ครับ/g, 'ครับ')
+    .replace(/\s+ค่ะ/g, 'ค่ะ')
+    .replace(/\s+นะครับ/g, 'นะครับ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 /**
@@ -66,13 +146,13 @@ export function stopSpeaking() {
 }
 
 /**
- * สั่งอ่านข้อความภาษาไทยออกเสียง
+ * สั่งอ่านข้อความภาษาไทยออกเสียงอย่างต่อเนื่อง
  * @param {string} rawText
  * @param {{ rate?: number, onStart?: () => void, onEnd?: () => void, onError?: (thaiMessage: string) => void }} [options]
  * @returns {{ ok: boolean, message: string }}
  */
 export function speakThai(rawText, options = {}) {
-  const { rate = 0.75, onStart, onEnd, onError } = options;
+  const { rate = 0.88, onStart, onEnd, onError } = options;
 
   if (!isSpeechSupported()) {
     const msg = 'อุปกรณ์หรือเบราว์เซอร์นี้ยังไม่รองรับระบบอ่านออกเสียงครับ';
@@ -82,8 +162,8 @@ export function speakThai(rawText, options = {}) {
     return { ok: false, message: msg };
   }
 
-  const cleanText = sanitizePlainText(rawText, MAX_SPEECH_LENGTH);
-  if (!cleanText) {
+  const speechText = prepareSpeechText(rawText);
+  if (!speechText) {
     const msg = 'ยังไม่มีข้อความสำหรับอ่านให้ฟังครับ';
     if (typeof onError === 'function') {
       onError(msg);
@@ -91,12 +171,12 @@ export function speakThai(rawText, options = {}) {
     return { ok: false, message: msg };
   }
 
-  const safeRate = ALLOWED_SPEECH_RATES.includes(Number(rate)) ? Number(rate) : 0.75;
+  const safeRate = ALLOWED_SPEECH_RATES.includes(Number(rate)) ? Number(rate) : 0.88;
 
   try {
     stopSpeaking();
 
-    const utterance = new window.SpeechSynthesisUtterance(cleanText);
+    const utterance = new window.SpeechSynthesisUtterance(speechText);
     utterance.lang = 'th-TH';
     utterance.rate = safeRate;
     utterance.pitch = 1.0;
@@ -121,7 +201,6 @@ export function speakThai(rawText, options = {}) {
 
     utterance.onerror = (event) => {
       activeUtterance = null;
-      // กรณีผู้ใช้กดหยุดเอง ('canceled' หรือ 'interrupted') ไม่ถือเป็นความผิดพลาด
       if (event && (event.error === 'canceled' || event.error === 'interrupted')) {
         if (typeof onEnd === 'function') {
           onEnd();
