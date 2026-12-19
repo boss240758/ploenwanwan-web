@@ -134,4 +134,41 @@ test.describe('Senior-First Accessibility - เพลินวันวาน', 
     );
     expect(smallButtons).toEqual([]);
   });
+  test('9. มุมภูมิปัญญาโหมดกระดาษข่อยผ่าน axe-core (WCAG AAA) เป็น 0 ข้อผิดพลาด และทุกปุ่มไม่ต่ำกว่า 56x56 px', async ({ page }) => {
+    await page.goto('/');
+    await page.click('.bottom-nav__btn[data-view="wisdom"]');
+    await expect(page.locator('#wisdom-main-heading')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag2aaa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+
+    const smallButtons = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('button'))
+        .map((btn) => ({ text: (btn.textContent || '').trim(), rect: btn.getBoundingClientRect() }))
+        .filter((item) => item.rect.width > 0 && (item.rect.width < 55.5 || item.rect.height < 55.5))
+    );
+    expect(smallButtons).toEqual([]);
+  });
+
+  test('10. มุมภูมิปัญญาโหมดคอนทราสต์สูงพร้อมกล่องขออนุญาตไมโครโฟนผ่าน axe-core (WCAG AAA) เป็น 0 ข้อผิดพลาด', async ({ page }) => {
+    await page.goto('/');
+    await page.click('#btn-toggle-theme');
+    await page.click('.bottom-nav__btn[data-view="wisdom"]');
+    await page.click('#btn-wisdom-prepare-record');
+    await expect(page.locator('#mic-consent-box')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag2aaa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+
+    const smallButtons = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('button'))
+        .map((btn) => ({ text: (btn.textContent || '').trim(), rect: btn.getBoundingClientRect() }))
+        .filter((item) => item.rect.width > 0 && (item.rect.width < 55.5 || item.rect.height < 55.5))
+    );
+    expect(smallButtons).toEqual([]);
+  });
 });

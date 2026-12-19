@@ -1,10 +1,11 @@
 /**
- * Service Worker ของแอป "เพลินวันวาน" (Milestone 2 — Allowlist Static Cache v2)
+ * Service Worker ของแอป "เพลินวันวาน" (รุ่น 1.0.0 — Allowlist Static Cache v3)
  * - จำกัด Scope อยู่ที่ '/' และรองรับเฉพาะคำขอภายในโดเมนตัวเอง (same-origin)
- * - อัปเดตเวอร์ชันแคชเป็น v2 และลบแคชรุ่นเก่า (v1) ออกอัตโนมัติ
+ * - อัปเดตเวอร์ชันแคชเป็น v3 และลบแคชรุ่นเก่า (v1, v2) ออกอัตโนมัติ
+ * - ห้ามแคชไฟล์เสียงที่ผู้ใช้อัดใน IndexedDB หรือ blob: URL โดยเด็ดขาด
  */
 
-const CACHE_VERSION = 'ploenwanwan-static-v2';
+const CACHE_VERSION = 'ploenwanwan-static-v3';
 
 const STATIC_ASSET_LIST = [
   '/',
@@ -29,11 +30,15 @@ const STATIC_ASSET_LIST = [
   '/js/services/speech.js',
   '/js/services/audio.js',
   '/js/services/art-renderer.js',
+  '/js/services/wisdom-db.js',
+  '/js/services/recorder.js',
   '/js/data/culture.js',
   '/js/data/m2-content.js',
+  '/js/data/m3-content.js',
   '/js/views/home.js',
   '/js/views/art.js',
   '/js/views/game.js',
+  '/js/views/wisdom.js',
   '/js/views/verify.js'
 ];
 

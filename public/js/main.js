@@ -1,9 +1,8 @@
 /**
- * ตัวควบคุมหลักของแอปพลิเคชัน "เพลินวันวาน" (Milestone 2)
+ * ตัวควบคุมหลักของแอปพลิเคชัน "เพลินวันวาน" (รุ่น 1.0.0 — ครบทั้ง 4 มุม + ตรวจเว็บจริง)
  * - เริ่มต้น Trusted Types ทันที
  * - ไม่รับ URL Parameter/Hash แปลกปลอมมาประมวลผล (ล้างทิ้งอย่างปลอดภัย)
- * - เชื่อมต่อครบ 3 มุมพร้อมใช้ (หน้าแรก, ชมศิลป์, ลับสมอง) + หน้าตรวจเว็บจริง
- * - หยุดทั้งเสียงอ่านและเสียงระนาดบรรเลงอัตโนมัติทุกครั้งที่สลับหน้าจอ
+ * - หยุดเสียงอ่าน, เสียงระนาด และปิดไมโครโฟนอัตโนมัติทุกครั้งที่สลับหน้าจอ
  */
 import { APP_CONFIG, logDevError } from './config.js';
 import { clearEl, createEl, setText } from './security/dom.js';
@@ -15,16 +14,8 @@ import { stopAmbientThaiMelody } from './services/audio.js';
 import { createHomeView } from './views/home.js';
 import { createArtView } from './views/art.js';
 import { createGameView } from './views/game.js';
+import { cleanupWisdomResources, createWisdomView } from './views/wisdom.js';
 import { createVerifyView } from './views/verify.js';
-
-const UPCOMING_VIEWS = Object.freeze({
-  wisdom: {
-    badge: 'กำลังจัดเตรียมในระยะที่ 3 (Milestone 3)',
-    title: 'มุมบันทึกเสียงภูมิปัญญา',
-    description:
-      'เร็วๆ นี้ท่านจะสามารถกดอัดเสียงเล่าเรื่องราววันวานหรือเคล็ดลับประจำบ้านเก็บไว้ในเครื่องของท่านเอง เพื่อเปิดให้ลูกหลานฟังได้อย่างปลอดภัยครับ'
-  }
-});
 
 let currentPrefs = loadPreferences();
 let currentView = 'home';
@@ -75,39 +66,7 @@ function applyPreferencesToUI(prefs) {
 }
 
 /**
- * สร้างหน้าจอแจ้งสถานะอย่างสุภาพสำหรับมุมที่จะเปิดใน Milestone 3
- * @param {'wisdom'} viewKey
- * @returns {HTMLElement}
- */
-function createUpcomingView(viewKey) {
-  const info = UPCOMING_VIEWS[viewKey] || UPCOMING_VIEWS.wisdom;
-  const btnBack = createEl('button', {
-    className: 'btn btn-primary',
-    text: 'กลับไปหน้าแรกและสร้างการ์ดสวัสดี',
-    attrs: { type: 'button' }
-  });
-
-  btnBack.addEventListener('click', () => {
-    navigateToView('home');
-  });
-
-  return createEl(
-    'section',
-    {
-      className: 'card',
-      attrs: { 'aria-labelledby': 'upcoming-heading' }
-    },
-    [
-      createEl('span', { className: 'badge', text: info.badge }),
-      createEl('h2', { id: 'upcoming-heading', className: 'section-title', text: info.title }),
-      createEl('p', { className: 'body-text', text: info.description }),
-      createEl('div', { className: 'btn-group' }, [btnBack])
-    ]
-  );
-}
-
-/**
- * สลับมุมหน้าจออย่างปลอดภัยผ่าน Allowlist
+ * สลับมุมหน้าจออย่างปลอดภัยผ่าน Allowlist พร้อมปิดเสียงและไมโครโฟนทันที
  * @param {string} requestedView
  * @param {boolean} [shouldFocusMain]
  */
@@ -115,6 +74,7 @@ function navigateToView(requestedView, shouldFocusMain = true) {
   const safeView = validateViewName(requestedView);
   stopSpeaking();
   stopAmbientThaiMelody();
+  cleanupWisdomResources();
   currentView = safeView;
 
   const mainEl = document.getElementById('main-content');
@@ -135,7 +95,9 @@ function navigateToView(requestedView, shouldFocusMain = true) {
     mainEl.appendChild(createArtView(sharedContext));
   } else if (safeView === 'game') {
     mainEl.appendChild(createGameView(sharedContext));
-  } else if (safeView === 'verify') {
+  } else if (safeView === 'wisdom') {
+    mainEl.appendChild(createWisdomView(sharedContext));
+  } else {
     mainEl.appendChild(
       createVerifyView({
         onResetPrefs: () => {
@@ -146,8 +108,6 @@ function navigateToView(requestedView, shouldFocusMain = true) {
         onGoHome: () => navigateToView('home')
       })
     );
-  } else {
-    mainEl.appendChild(createUpcomingView('wisdom'));
   }
 
   const navButtons = document.querySelectorAll('.bottom-nav__btn');
