@@ -510,3 +510,71 @@
   border-color: var(--status-warn-border);
   border-width: 3px;
 }
+
+
+/* --- Milestone 3: มุมบันทึกเสียงภูมิปัญญา --- */
+.mic-consent-box {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 3px solid var(--status-warn-border);
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+
+.recording-panel {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 3px solid var(--status-danger-border);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
+.recording-timer {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--status-danger-text);
+  margin-bottom: var(--space-sm);
+}
+
+.btn-danger {
+  background-color: #8A151B;
+  color: #FFFFFF;
+  border-color: var(--border-strong);
+}
+
+.btn-danger:hover {
+  background-color: #6B0F14;
+}
+
+[data-theme="high-contrast"] .btn-danger {
+  background-color: #FF8A8A;
+  color: #000000;
+  border-color: #FFFFFF;
+}
+
+.voice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.voice-item {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface-alt);
+}
+
+.voice-item__title {
+  font-size: var(--font-base);
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.voice-audio-player {
+  width: 100%;
+  min-height: 54px;
+  margin: var(--space-sm) 0;
+}

@@ -8,7 +8,7 @@ import { isSafeExternalUrl } from './validators.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const ALLOWED_HTML_TAGS = new Set([
-  'a', 'article', 'aside', 'button', 'canvas', 'dd', 'div', 'dl', 'dt',
+  'a', 'article', 'aside', 'audio', 'button', 'canvas', 'dd', 'div', 'dl', 'dt',
   'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4',
   'header', 'hr', 'img', 'input', 'label', 'legend', 'li', 'main', 'nav',
   'ol', 'p', 'section', 'select', 'option', 'small', 'span', 'strong', 'ul'

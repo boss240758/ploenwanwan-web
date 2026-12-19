@@ -268,4 +268,95 @@ test.describe('Security Controls - เพลินวันวาน', () => {
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
   });
+  test('9. มุมภูมิปัญญาไม่ขอสิทธิ์ไมโครโฟนอัตโนมัติ มีกล่องอธิบายก่อนขอสิทธิ์ ป้องกัน XSS และรับมือ IndexedDB เสียหายได้', async ({ page }) => {
+    const pageErrors = [];
+    const externalRequests = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('request', (req) => {
+      const url = req.url();
+      if (!url.startsWith('http://127.0.0.1:4173/') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+        externalRequests.push(url);
+      }
+    });
+
+    // ดักจับว่า getUserMedia ห้ามถูกเรียกตอนเปิดหน้าหรือเปลี่ยนแท็บโดยไม่ได้รับการยืนยัน
+    await page.addInitScript(() => {
+      window.__micRequestedCount = 0;
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = (...args) => {
+          window.__micRequestedCount += 1;
+          return orig(...args);
+        };
+      }
+    });
+
+    await page.goto('/');
+    await page.click('.bottom-nav__btn[data-view="wisdom"]');
+    await expect(page.locator('#wisdom-main-heading')).toBeVisible();
+
+    // ยืนยันว่ายังไม่ขอสิทธิ์ไมโครโฟนอัตโนมัติ
+    expect(await page.evaluate(() => window.__micRequestedCount)).toBe(0);
+
+    // กดปุ่มอัดเสียงครั้งแรก ต้องแสดงกล่องคำอธิบายภาษาไทยก่อน และยังไม่เรียก getUserMedia
+    await page.click('#btn-wisdom-prepare-record');
+    await expect(page.locator('#mic-consent-box')).toBeVisible();
+    expect(await page.evaluate(() => window.__micRequestedCount)).toBe(0);
+
+    // ป้อน XSS payload ในช่องตั้งชื่อเรื่อง
+    await page.fill('#wisdom-title-input', '<img src=x onerror=window.__wisdomInputXss=1>');
+    expect(await page.evaluate(() => window.__wisdomInputXss)).toBeUndefined();
+
+    // จำลองข้อมูลเสียหายและข้อมูลที่มี XSS Payload อยู่ใน IndexedDB โดยตรง
+    await page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const req = window.indexedDB.open('ploenwanwan-wisdom-db', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('voice-notes')) {
+              db.createObjectStore('voice-notes', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction('voice-notes', 'readwrite');
+            const store = tx.objectStore('voice-notes');
+            // เรคคอร์ดเสียหาย (ไม่มี Blob และ id อันตราย)
+            store.put({ id: 'bad<script>', title: 'corrupt', audioBlob: 'not-a-blob' });
+            // เรคคอร์ดที่ถูกต้องแต่ชื่อมี XSS Payload
+            store.put({
+              id: 'note-test-xss-1',
+              title: '<img src=x onerror=window.__idbXss=1>',
+              promptTopic: 'เล่าเรื่องตามใจฉัน',
+              createdAt: Date.now(),
+              durationSec: 12,
+              mimeType: 'audio/webm',
+              audioBlob: new Blob(['mock-audio-bytes'], { type: 'audio/webm' })
+            });
+            tx.oncomplete = () => {
+              db.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+          req.onerror = () => reject(req.error);
+        })
+    );
+
+    // เปิดมุมภูมิปัญญาใหม่อีกครั้งเพื่ออ่านข้อมูลจาก IndexedDB
+    await page.click('.bottom-nav__btn[data-view="home"]');
+    await page.click('.bottom-nav__btn[data-view="wisdom"]');
+
+    const voiceTitle = page.locator('.voice-item__title').first();
+    await expect(voiceTitle).toBeVisible();
+    await expect(voiceTitle).toHaveText('<img src=x onerror=window.__idbXss=1>');
+    expect(await voiceTitle.evaluate((el) => el.children.length)).toBe(0);
+    expect(await page.evaluate(() => window.__idbXss)).toBeUndefined();
+
+    // ต้องมีเฉพาะเรคคอร์ดที่ผ่าน Schema Validation 1 รายการ (ข้ามเรคคอร์ดเสียหาย)
+    expect(await page.locator('.voice-item').count()).toBe(1);
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
 });
