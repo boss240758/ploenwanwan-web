@@ -1,6 +1,7 @@
 /**
- * คลังเนื้อหาสำหรับ Milestone 2: มุมชมศิลป์ (5 จุด) และมุมลับสมอง (สุภาษิต 6 ข้อ + ลวดลาย 5 ข้อ)
+ * คลังเนื้อหาสำหรับ Milestone 2 & 4: มุมชมศิลป์ (5 จุด) และมุมลับสมอง (สุภาษิต 6 ข้อ + ลวดลาย 5 ข้อ)
  * - ข้อความธรรมดาล้วน ไม่มีแท็ก HTML และไม่มี URL ภายนอก
+ * - พาธรูปภาพขึ้นต้นด้วย /assets/images/ เพื่อผ่านเกณฑ์ isSafeUrlAttribute ใน dom.js
  * - ล็อกด้วย deepFreeze เพื่อป้องกันการเปลี่ยนแปลงค่าระหว่างทำงาน
  */
 
@@ -15,12 +16,44 @@ function deepFreeze(obj) {
 }
 
 /**
+ * แผนที่รูปภาพประกอบลวดลายไทยทั้งชุด (ใช้ร่วมกันทั้งมุมชมศิลป์และมุมลับสมอง)
+ */
+export const MOTIF_IMAGES = deepFreeze({
+  kanok: {
+    src: '/assets/images/art-kanok.png',
+    alt: 'ภาพลายกนกเปลวสีทองบนพื้นรักสีดำ แสดงเส้นโค้งอ่อนช้อยดั่งเปลวไฟ'
+  },
+  rodnam: {
+    src: '/assets/images/art-rodnam.png',
+    alt: 'ภาพลายรดน้ำช่อดอกบัวและเครือเถาสีทองบนพื้นรักสีดำ'
+  },
+  'pracham-yam': {
+    src: '/assets/images/game-prachamyam.png',
+    alt: 'ภาพลายประจำยามสี่กลีบสมมาตรสีทองบนพื้นดำ'
+  },
+  lotus: {
+    src: '/assets/images/wisdom-lotus.png',
+    alt: 'ภาพวาดดอกบัวสีชมพูกลีบซ้อนบานเหนือผิวน้ำและใบบัวสีเขียว'
+  },
+  chofa: {
+    src: '/assets/images/hero-temple.png',
+    alt: 'ภาพวิหารไม้สถาปัตยกรรมล้านนาที่มีช่อฟ้าและหน้าบันแกะสลักสีทอง'
+  },
+  wave: {
+    src: '/assets/images/wisdom-water.png',
+    alt: 'ภาพลายคลื่นน้ำสีครามขลิบทองเรียงซ้อนกันเป็นชั้นอย่างอ่อนช้อย'
+  }
+});
+
+/**
  * รายการจุดเที่ยวทิพย์มุมชมศิลป์ (5 จุด — เขียนภาษาให้เสียงอ่านลื่นไหลต่อเนื่อง)
  */
 export const ART_TOUR_STOPS = deepFreeze([
   {
     id: 'tour-kanok',
     motifKey: 'kanok',
+    imageSrc: MOTIF_IMAGES.kanok.src,
+    imageAlt: MOTIF_IMAGES.kanok.alt,
     regionTag: 'ลายไทยพื้นฐาน • ศิลปกรรมสยาม',
     title: 'ลายกนกเปลว ลายรดน้ำสีทอง',
     shortLabel: 'ลายกนกเปลว',
@@ -33,6 +66,8 @@ export const ART_TOUR_STOPS = deepFreeze([
   {
     id: 'tour-pracham-yam',
     motifKey: 'pracham-yam',
+    imageSrc: MOTIF_IMAGES['pracham-yam'].src,
+    imageAlt: MOTIF_IMAGES['pracham-yam'].alt,
     regionTag: 'ลายประดับสถาปัตยกรรม • ทั่วประเทศ',
     title: 'ลายประจำยาม สี่กลีบสมมาตร',
     shortLabel: 'ลายประจำยาม',
@@ -45,6 +80,8 @@ export const ART_TOUR_STOPS = deepFreeze([
   {
     id: 'tour-lotus',
     motifKey: 'lotus',
+    imageSrc: MOTIF_IMAGES.lotus.src,
+    imageAlt: MOTIF_IMAGES.lotus.alt,
     regionTag: 'สัญลักษณ์มงคล • พุทธศิลป์ไทย',
     title: 'ดอกบัวไทยกลีบซ้อนเหนือผิวน้ำ',
     shortLabel: 'ดอกบัวไทย',
@@ -57,6 +94,8 @@ export const ART_TOUR_STOPS = deepFreeze([
   {
     id: 'tour-chofa',
     motifKey: 'chofa',
+    imageSrc: MOTIF_IMAGES.chofa.src,
+    imageAlt: MOTIF_IMAGES.chofa.alt,
     regionTag: 'สถาปัตยกรรมไทย • วัดวาอาราม',
     title: 'ช่อฟ้า ใบระกา และหน้าบันพระอุโบสถ',
     shortLabel: 'ช่อฟ้าหน้าบัน',
@@ -69,6 +108,8 @@ export const ART_TOUR_STOPS = deepFreeze([
   {
     id: 'tour-wave',
     motifKey: 'wave',
+    imageSrc: MOTIF_IMAGES.wave.src,
+    imageAlt: MOTIF_IMAGES.wave.alt,
     regionTag: 'หัตถศิลป์ผ้าทอ • ภูมิปัญญาท้องถิ่น',
     title: 'ลายน้ำไหล ภูมิปัญญาผ้าทอไทย',
     shortLabel: 'ลายน้ำไหล',
@@ -141,6 +182,8 @@ export const PATTERN_QUESTIONS = deepFreeze([
   {
     id: 'pat-1',
     motifKey: 'kanok',
+    imageSrc: MOTIF_IMAGES.kanok.src,
+    imageAlt: MOTIF_IMAGES.kanok.alt,
     prompt: 'จากภาพลายรดน้ำสีทองด้านบนที่มีปลายเรียวโค้งดั่งเปลวไฟ คือลายไทยชื่อว่าอะไรครับ?',
     choices: ['ลายกนกเปลว', 'ลายน้ำไหล', 'ลายประจำยาม'],
     correctIndex: 0,
@@ -150,6 +193,8 @@ export const PATTERN_QUESTIONS = deepFreeze([
   {
     id: 'pat-2',
     motifKey: 'pracham-yam',
+    imageSrc: MOTIF_IMAGES['pracham-yam'].src,
+    imageAlt: MOTIF_IMAGES['pracham-yam'].alt,
     prompt: 'ภาพลวดลายสี่กลีบสมมาตรกันทั้งสี่ทิศในกรอบสี่เหลี่ยมขนมเปียกปูน เรียกว่าลายอะไรครับ?',
     choices: ['ลายกนกเปลว', 'ลายประจำยาม', 'ลายช่อฟ้า'],
     correctIndex: 1,
@@ -159,6 +204,8 @@ export const PATTERN_QUESTIONS = deepFreeze([
   {
     id: 'pat-3',
     motifKey: 'chofa',
+    imageSrc: MOTIF_IMAGES.chofa.src,
+    imageAlt: MOTIF_IMAGES.chofa.alt,
     prompt: 'ส่วนยอดปลายแหลมอ่อนช้อยที่ตั้งอยู่บนจุดสูงสุดของหน้าบันพระอุโบสถ เรียกว่าอะไรครับ?',
     choices: ['ช่อฟ้า', 'ลายน้ำไหล', 'เครื่องเบญจรงค์'],
     correctIndex: 0,
@@ -168,6 +215,8 @@ export const PATTERN_QUESTIONS = deepFreeze([
   {
     id: 'pat-4',
     motifKey: 'wave',
+    imageSrc: MOTIF_IMAGES.wave.src,
+    imageAlt: MOTIF_IMAGES.wave.alt,
     prompt: 'ลวดลายผ้าทอที่เรียงร้อยเป็นคลื่นลดหลั่นกันอย่างต่อเนื่องเหมือนสายน้ำ เรียกว่าลายอะไรครับ?',
     choices: ['ลายประจำยาม', 'ลายน้ำไหล', 'ลายดอกบัว'],
     correctIndex: 1,
@@ -177,6 +226,8 @@ export const PATTERN_QUESTIONS = deepFreeze([
   {
     id: 'pat-5',
     motifKey: 'lotus',
+    imageSrc: MOTIF_IMAGES.lotus.src,
+    imageAlt: MOTIF_IMAGES.lotus.alt,
     prompt: 'ดอกไม้ไทยในภาพที่นิยมใช้บูชาพระและเป็นสัญลักษณ์ของจิตใจที่สงบเย็น คือดอกอะไรครับ?',
     choices: ['ดอกบัว', 'ดอกกนก', 'ดอกช่อฟ้า'],
     correctIndex: 0,

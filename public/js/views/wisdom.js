@@ -76,7 +76,7 @@ function formatThaiTimestamp(timestamp) {
 
 /**
  * ดาวน์โหลดไฟล์เสียงลงเครื่องเพื่อส่งต่อให้ลูกหลานฟัง
- * @param {{ title: string, mimeType: string, audioBlob: Blob }} record
+ * @param {{ title: string, mimeType: string, audioBlob: Blob, createdAt: number }} record
  * @param {(msg: string, isWarn?: boolean) => void} onFeedback
  */
 function downloadVoiceFile(record, onFeedback) {
@@ -114,6 +114,27 @@ export function createWisdomView(context) {
 
   const container = createEl('div', { className: 'view-wisdom' });
 
+  // การ์ดภาพแรงบันดาลใจ 3 หมวดหลัก (Editorial Covers)
+  const featuredCovers = WISDOM_TOPICS.slice(0, 3).map((topic) =>
+    createEl('article', { className: 'wisdom-cover' }, [
+      createEl('div', { className: 'wisdom-cover__media' }, [
+        createEl('img', {
+          attrs: {
+            src: topic.imageSrc,
+            alt: topic.imageAlt,
+            width: '480',
+            height: '360',
+            decoding: 'async'
+          }
+        })
+      ]),
+      createEl('div', { className: 'wisdom-cover__caption' }, [
+        createEl('h3', { className: 'wisdom-cover__title', text: topic.label }),
+        createEl('p', { className: 'wisdom-cover__desc', text: 'ฝากเสียงเล่าเรื่องเก็บไว้ในเครื่องให้ลูกหลานฟัง' })
+      ])
+    ])
+  );
+
   const topicPromptText = createEl('p', {
     id: 'wisdom-topic-prompt',
     className: 'body-text',
@@ -137,7 +158,6 @@ export function createWisdomView(context) {
     attrs: { hidden: true }
   });
 
-  // ปุ่มหลักสำหรับเริ่มขั้นตอนอัดเสียง (จะเปิดกล่องอธิบายสิทธิ์ไมโครโฟนก่อน ไม่ขอสิทธิ์ทันที)
   const btnPrepareRecord = createEl('button', {
     id: 'btn-wisdom-prepare-record',
     className: 'btn btn-primary btn-block',
@@ -145,7 +165,6 @@ export function createWisdomView(context) {
     attrs: { type: 'button' }
   });
 
-  // กล่องอธิบายและขอความยินยอมก่อนเรียกไมโครโฟน (มาตรการไมโครโฟนเข้มงวด)
   const btnConfirmMic = createEl('button', {
     id: 'btn-wisdom-confirm-mic',
     className: 'btn btn-secondary',
@@ -181,7 +200,6 @@ export function createWisdomView(context) {
     ]
   );
 
-  // แผงแสดงสถานะขณะกำลังอัดเสียง (สีชัดเจน + ตัวจับเวลา)
   const recordingTimerEl = createEl('p', {
     id: 'wisdom-recording-timer',
     className: 'recording-timer',
@@ -220,7 +238,6 @@ export function createWisdomView(context) {
     ]
   );
 
-  // รายการคลังเสียงที่เก็บไว้ในเครื่อง
   const libraryCountBadge = createEl('span', {
     id: 'wisdom-count-badge',
     className: 'badge',
@@ -258,7 +275,6 @@ export function createWisdomView(context) {
     recordingPanel.hidden = false;
   }
 
-  // ปุ่มเลือกหัวข้อชวนคุย
   const topicButtons = WISDOM_TOPICS.map((topic, idx) => {
     const btn = createEl('button', {
       className: 'choice-btn choice-btn--center',
@@ -282,7 +298,6 @@ export function createWisdomView(context) {
   });
 
   async function renderVoiceLibrary() {
-    // ล้าง blob URL เดิมก่อนวาดรายการใหม่
     for (const url of activeBlobUrls) {
       try {
         URL.revokeObjectURL(url);
@@ -393,7 +408,6 @@ export function createWisdomView(context) {
     }
   }
 
-  // ขั้นที่ 1 ของการอัดเสียง: เปิดกล่องคำอธิบายก่อนเสมอ
   btnPrepareRecord.addEventListener('click', () => {
     if (!isRecordingSupported()) {
       showBanner('อุปกรณ์หรือเบราว์เซอร์นี้ยังไม่รองรับการอัดเสียงผ่านไมโครโฟนครับ', true);
@@ -408,7 +422,6 @@ export function createWisdomView(context) {
     showBanner('ยกเลิกการขอใช้ไมโครโฟนแล้วครับ');
   });
 
-  // ขั้นที่ 2: ผู้ใช้กดยืนยันแล้วจึงเรียก getUserMedia จริง
   btnConfirmMic.addEventListener('click', async () => {
     const chosenTitle =
       sanitizePlainText(titleInput.value, APP_CONFIG.LIMITS.MAX_NOTE_TITLE_LENGTH) ||
@@ -485,6 +498,7 @@ export function createWisdomView(context) {
         className: 'body-text',
         text: 'ฝากเสียงเล่าเรื่องราววันวาน สูตรอาหาร หรือข้อคิดดีๆ เก็บไว้เปิดให้ลูกหลานฟังได้ทุกเมื่อ โดยไฟล์เสียงอยู่เฉพาะในเครื่องของท่านเท่านั้นครับ'
       }),
+      createEl('div', { className: 'wisdom-cover-grid' }, featuredCovers),
       createEl('p', { className: 'field-label', text: '1. แตะเลือกหัวข้อชวนคุย:' }),
       createEl('div', { className: 'choice-grid' }, topicButtons),
       createEl('div', { className: 'reflection-box' }, [topicPromptText]),

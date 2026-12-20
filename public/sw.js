@@ -1,11 +1,11 @@
 /**
- * Service Worker ของแอป "เพลินวันวาน" (รุ่น 1.0.0 — Allowlist Static Cache v3)
+ * Service Worker ของแอป "เพลินวันวาน" (รุ่น 1.1.0 — Allowlist Static Cache v4)
  * - จำกัด Scope อยู่ที่ '/' และรองรับเฉพาะคำขอภายในโดเมนตัวเอง (same-origin)
- * - อัปเดตเวอร์ชันแคชเป็น v3 และลบแคชรุ่นเก่า (v1, v2) ออกอัตโนมัติ
+ * - อัปเดตเวอร์ชันแคชเป็น v4 รวมภาพศิลปะไทย 7 ไฟล์ และลบแคชรุ่นเก่า (v1–v3) ออกอัตโนมัติ
  * - ห้ามแคชไฟล์เสียงที่ผู้ใช้อัดใน IndexedDB หรือ blob: URL โดยเด็ดขาด
  */
 
-const CACHE_VERSION = 'ploenwanwan-static-v3';
+const CACHE_VERSION = 'ploenwanwan-static-v4';
 
 const STATIC_ASSET_LIST = [
   '/',
@@ -21,6 +21,13 @@ const STATIC_ASSET_LIST = [
   '/assets/fonts/sarabun-400-latin.woff2',
   '/assets/fonts/sarabun-700-thai.woff2',
   '/assets/fonts/sarabun-700-latin.woff2',
+  '/assets/images/art-kanok.png',
+  '/assets/images/art-rodnam.png',
+  '/assets/images/game-prachamyam.png',
+  '/assets/images/hero-temple.png',
+  '/assets/images/wisdom-lotus.png',
+  '/assets/images/wisdom-water.png',
+  '/assets/images/wisdom-weaving.png',
   '/js/config.js',
   '/js/main.js',
   '/js/security/trusted-types.js',

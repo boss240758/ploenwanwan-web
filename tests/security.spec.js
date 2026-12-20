@@ -250,7 +250,7 @@ test.describe('Security Controls - เพลินวันวาน', () => {
     // ทดสอบมุมชมศิลป์
     await page.click('.bottom-nav__btn[data-view="art"]');
     await expect(page.locator('#art-tour-heading')).toBeVisible();
-    await expect(page.locator('#art-tour-canvas')).toBeVisible();
+    await expect(page.locator('#art-tour-image')).toBeVisible();
     await page.click('#btn-art-next');
     await expect(page.locator('#art-tour-heading')).toContainText('ลายประจำยาม');
     await page.click('#btn-art-ambient');
@@ -263,7 +263,7 @@ test.describe('Security Controls - เพลินวันวาน', () => {
     await expect(page.locator('#game-feedback-box')).toBeVisible();
 
     await page.click('#btn-mode-patterns');
-    await expect(page.locator('#game-motif-canvas')).toBeVisible();
+    await expect(page.locator('#game-motif-image')).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

@@ -1,33 +1,41 @@
 /*
- * ตัวแปรการออกแบบ (Design Tokens) สำหรับ "เพลินวันวาน"
+ * ตัวแปรการออกแบบ (Design Tokens) สำหรับ "เพลินวันวาน" — Milestone 4 UI Polish
  * ออกแบบคอนทราสต์ระดับ WCAG AAA (>= 7:1) เพื่อถนอมสายตาผู้สูงอายุ
  */
 
 :root,
 [data-theme="khoy"] {
-  /* สีพื้นหลังโทนกระดาษข่อยอบอุ่น ไม่จ้าแสบตา */
-  --bg-page: #FBF5E6;
-  --bg-surface: #FFFFFF;
-  --bg-surface-alt: #F3E8CE;
-  --bg-header: #F5E9CE;
-  --bg-nav: #FFFFFF;
+  /* พื้นหลังโทนสมุดข่อยและชานเรือนอบอุ่น ไม่จ้าแสบตา */
+  --bg-page: #F6EFE2;
+  --bg-surface: #FFFDF8;
+  --bg-surface-alt: #EFE5D1;
+  --bg-header: #FFFDF8;
+  --bg-nav: #FFFDF8;
+  --bg-hero-start: #F9F2E4;
+  --bg-hero-end: #EDE0C7;
 
   /* สีตัวอักษรคอนทราสต์สูงมาก (ระดับ AAA) */
-  --text-primary: #2B1B10;
-  --text-secondary: #4A3321;
+  --text-primary: #24190E;        /* Contrast > 14.7:1 */
+  --text-secondary: #4B3823;      /* Contrast > 9.6:1 */
 
-  /* สีเน้นศิลปะไทย (แดงชาดเข้ม / เขียวใบตองเข้ม / ทองขมิ้นเข้ม) */
-  --accent-primary: #7A232D;
-  --accent-primary-hover: #5E1A22;
+  /* สีเน้นไม้สักเข้มและเขียวใบตอง (ผ่าน AAA กับตัวอักษรสีขาว) */
+  --accent-primary: #593E22;      /* Contrast 9.9:1 บนขาว */
+  --accent-primary-hover: #422C16;
   --accent-on-primary: #FFFFFF;
 
-  --accent-secondary: #1B4D3E;
+  --accent-secondary: #1B4D3E;    /* Contrast 9.7:1 บนขาว */
   --accent-secondary-hover: #133A2E;
   --accent-on-secondary: #FFFFFF;
 
-  --accent-gold: #784B00;
-  --border-color: #9C7D56;
-  --border-strong: #5A3921;
+  /* สีทองและกรอบไม้สักสำหรับตกแต่ง/เส้นขอบ */
+  --accent-gold: #8A6220;
+  --accent-gold-soft: #B59256;
+  --wood-outer: #5C3A1E;
+  --wood-inner: #36200E;
+
+  --border-subtle: #D5C3A5;
+  --border-color: #9A7D56;
+  --border-strong: #5A3E22;
 
   /* เส้นโฟกัสคีย์บอร์ดชัดเจน */
   --focus-ring: #0B4F9C;
@@ -45,25 +53,30 @@
   --status-danger-border: #8A151B;
   --status-danger-text: #751116;
 
-  /* ระยะห่าง มุมโค้ง และขนาดปุ่มขั้นต่ำ */
+  /* ระยะห่าง มุมโค้ง เงา และขนาดปุ่มขั้นต่ำผู้สูงอายุ */
   --touch-min: 56px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 18px;
   --space-lg: 24px;
-  --shadow-card: 0 2px 8px rgba(43, 27, 16, 0.1);
+
+  --shadow-card: 0 6px 20px rgba(58, 34, 15, 0.08);
+  --shadow-frame: 0 14px 30px rgba(36, 25, 14, 0.22);
 }
 
-/* โหมดคอนทราสต์สูงพิเศษ (สำหรับผู้ที่มีปัญหาสายตาเลือนรางหรือแพ้แสงสว่าง) */
+/* โหมดคอนทราสต์สูงพิเศษ (WCAG AAA High Contrast) */
 [data-theme="high-contrast"] {
   --bg-page: #000000;
-  --bg-surface: #121212;
-  --bg-surface-alt: #1F1F1F;
-  --bg-header: #0D0D0D;
-  --bg-nav: #0D0D0D;
+  --bg-surface: #101010;
+  --bg-surface-alt: #1C1C1C;
+  --bg-header: #0A0A0A;
+  --bg-nav: #0A0A0A;
+  --bg-hero-start: #000000;
+  --bg-hero-end: #000000;
 
   --text-primary: #FFFFFF;
   --text-secondary: #FFF08A;
@@ -77,6 +90,11 @@
   --accent-on-secondary: #000000;
 
   --accent-gold: #FFE600;
+  --accent-gold-soft: #FFE600;
+  --wood-outer: #FFE600;
+  --wood-inner: #FFFFFF;
+
+  --border-subtle: #FFFFFF;
   --border-color: #FFFFFF;
   --border-strong: #FFE600;
 
@@ -95,9 +113,10 @@
   --status-danger-text: #FFFFFF;
 
   --shadow-card: none;
+  --shadow-frame: none;
 }
 
-/* ระบบปรับขนาดตัวอักษร 3 ระดับสำหรับผู้สูงอายุ */
+/* ระบบปรับขนาดตัวอักษร 3 ระดับสำหรับผู้สูงอายุ (ตรงกับ index.html เดิม) */
 [data-font-size="large"] {
   --font-sm: 1.125rem;   /* 18px */
   --font-base: 1.25rem;  /* 20px */

@@ -1,17 +1,18 @@
 /*
- * องค์ประกอบหน้าจอของแอป "เพลินวันวาน"
- * ปุ่มกดทุกปุ่มต้องมีขนาดไม่ต่ำกว่า 56x56 px และมีระยะห่างกันชัดเจน
+ * องค์ประกอบหน้าจอของแอป "เพลินวันวาน" — Milestone 4 UI Polish
+ * ปุ่มกดทุกปุ่มมีขนาดไม่ต่ำกว่า 56x56 px และคงคอนทราสต์ระดับ WCAG AAA
  */
 
-/* --- ส่วนหัวและแถบช่วยการเข้าถึง --- */
+/* --- 1. ส่วนหัวและแถบช่วยการเข้าถึง --- */
 .app-header {
   background-color: var(--bg-header);
-  border-bottom: 3px solid var(--border-color);
+  border-bottom: 2px solid var(--border-subtle);
+  box-shadow: 0 2px 12px rgba(58, 34, 15, 0.05);
   padding: var(--space-sm) var(--space-md);
 }
 
 .app-header__inner {
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -36,13 +37,15 @@
   width: 52px;
   height: 52px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border-subtle);
 }
 
 .brand-title {
   font-size: var(--font-xl);
   font-weight: 700;
   margin-bottom: 2px;
+  letter-spacing: -0.01em;
 }
 
 .brand-tagline {
@@ -56,8 +59,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
-  padding-top: var(--space-xs);
-  border-top: 2px solid var(--border-color);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .a11y-group {
@@ -82,7 +85,7 @@
   min-width: var(--touch-min);
   min-height: var(--touch-min);
   padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   border: 2px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--text-primary);
@@ -93,8 +96,12 @@
   justify-content: center;
 }
 
+.a11y-btn:hover {
+  background-color: var(--bg-surface-alt);
+}
+
 .a11y-btn--wide {
-  padding: 10px 16px;
+  padding: 10px 18px;
 }
 
 .a11y-btn[aria-pressed="true"] {
@@ -104,11 +111,11 @@
   box-shadow: inset 0 0 0 2px var(--bg-surface);
 }
 
-/* --- พื้นที่เนื้อหาหลัก --- */
+/* --- 2. พื้นที่เนื้อหาหลักและการ์ดมาตรฐาน --- */
 .app-main {
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: var(--space-md) var(--space-md) 128px;
+  padding: var(--space-md) var(--space-md) 136px;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -116,15 +123,15 @@
 
 .card {
   background-color: var(--bg-surface);
-  border: 2px solid var(--border-color);
+  border: 2px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: var(--space-lg);
+  padding: clamp(1.25rem, 3vw, 2rem);
   box-shadow: var(--shadow-card);
 }
 
 .card--highlight {
-  background-color: var(--bg-surface-alt);
-  border-color: var(--border-strong);
+  background: linear-gradient(135deg, var(--bg-hero-start), var(--bg-hero-end));
+  border-color: var(--border-color);
 }
 
 .card--notice {
@@ -150,6 +157,7 @@
 .body-text {
   font-size: var(--font-base);
   color: var(--text-primary);
+  line-height: 1.75;
 }
 
 .muted-text {
@@ -159,8 +167,8 @@
 
 .badge {
   display: inline-block;
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-sm);
   font-weight: 700;
   border: 2px solid var(--border-strong);
@@ -188,7 +196,7 @@
   border-left-color: var(--accent-gold);
 }
 
-/* --- ปุ่มกดขนาดใหญ่พิเศษ (>= 56px) --- */
+/* --- 3. ปุ่มกดขนาดใหญ่พิเศษ (>= 56px) --- */
 .btn-group {
   display: flex;
   flex-wrap: wrap;
@@ -199,8 +207,8 @@
 .btn {
   min-height: var(--touch-min);
   min-width: var(--touch-min);
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
   border: 2px solid transparent;
   font-weight: 700;
   font-size: var(--font-base);
@@ -247,7 +255,7 @@
 
 .btn-verify-shortcut {
   font-size: var(--font-sm);
-  padding: 10px 16px;
+  padding: 10px 18px;
 }
 
 .icon-svg {
@@ -256,7 +264,286 @@
   flex-shrink: 0;
 }
 
-/* --- กล่องชวนคิดและแหล่งอ้างอิง --- */
+/* --- 4. Milestone 4: Hero ชานเรือน + กรอบภาพซ้อน + เมนู 4 การ์ดใหญ่ --- */
+.hero-pavilion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: center;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  background: linear-gradient(135deg, var(--bg-hero-start), var(--bg-hero-end));
+  border: 2px solid var(--border-subtle);
+  border-radius: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-pavilion__title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+  color: var(--text-primary);
+}
+
+.hero-pavilion__subtitle {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+.hero-photo-stack {
+  position: relative;
+  max-width: 400px;
+  width: 100%;
+  margin: 0 auto;
+  z-index: 1;
+}
+
+.hero-photo-stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: 14px;
+  transform: rotate(-3.5deg) translate(-6px, 6px);
+  z-index: -1;
+}
+
+.hero-photo-stack img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  padding: 10px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--shadow-frame);
+}
+
+.nav-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.nav-tile {
+  min-height: 112px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--font-base);
+  font-weight: 700;
+  text-align: center;
+}
+
+.nav-tile:hover {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+}
+
+.nav-tile--active {
+  background-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--border-strong);
+}
+
+.nav-tile--active:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+.nav-tile__icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+/* --- 5. Milestone 4: กรอบไม้สัก + แผ่นอ่านโค้ง (หน้าชมศิลป์) --- */
+.gallery-stage {
+  background: linear-gradient(180deg, var(--bg-hero-end) 0%, var(--bg-hero-start) 100%);
+  border: 2px solid var(--border-subtle);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.museum-frame-wrap {
+  padding: clamp(1.5rem, 4vw, 2.75rem) 1.25rem 2.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.museum-frame {
+  max-width: 420px;
+  width: 100%;
+  margin: 0;
+  padding: 14px;
+  background: linear-gradient(145deg, var(--wood-outer), var(--wood-inner));
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px var(--accent-gold-soft),
+    var(--shadow-frame);
+}
+
+.museum-frame__img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background-color: #12100E;
+  border: 2px solid #24190E;
+  border-radius: 4px;
+}
+
+.reading-sheet {
+  position: relative;
+  background-color: var(--bg-surface);
+  border-top: 2px solid var(--border-subtle);
+  border-radius: 32px 32px 0 0;
+  padding: 2.75rem clamp(1.25rem, 4vw, 2.5rem) 2rem;
+  margin-top: -1.25rem;
+}
+
+.reading-sheet__audio-fab {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  box-shadow: var(--shadow-frame);
+}
+
+/* --- 6. Milestone 4: การ์ดภาพลับสมอง 2x2 และปกภูมิปัญญา --- */
+.quiz-visual-box {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-md) 0;
+}
+
+.quiz-visual-frame {
+  max-width: 280px;
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(145deg, var(--wood-outer), var(--wood-inner));
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 0 0 2px var(--accent-gold-soft),
+    var(--shadow-card);
+}
+
+.quiz-visual-frame img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.quiz-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+.quiz-card-btn {
+  min-height: 170px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--font-base);
+  box-shadow: var(--shadow-card);
+}
+
+.quiz-card-btn:hover {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+}
+
+.quiz-card-btn img {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-subtle);
+}
+
+.wisdom-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+.wisdom-cover {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid var(--border-color);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.wisdom-cover__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.wisdom-cover__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* แถบข้อความพื้นทึบรับประกัน Contrast AAA (> 16:1) ไม่ติด axe-core */
+.wisdom-cover__caption {
+  background-color: #24190E;
+  color: #FFFFFF;
+  padding: 12px 14px;
+  flex: 1;
+}
+
+.wisdom-cover__title {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.wisdom-cover__desc {
+  font-size: var(--font-sm);
+  color: #F6EFE2;
+  margin-bottom: 0;
+}
+
+[data-theme="high-contrast"] .wisdom-cover__caption {
+  background-color: #000000;
+  border-top: 2px solid #FFE600;
+}
+
+[data-theme="high-contrast"] .wisdom-cover__desc {
+  color: #FFF08A;
+}
+
+/* --- 7. กล่องชวนคิดและแหล่งอ้างอิง --- */
 .reflection-box {
   background-color: var(--bg-surface-alt);
   border: 2px dashed var(--border-strong);
@@ -272,7 +559,7 @@
   margin-bottom: 0;
 }
 
-/* --- สตูดิโอสร้างการ์ดสวัสดีประจำวัน --- */
+/* --- 8. สตูดิโอสร้างการ์ดสวัสดีประจำวัน --- */
 .card-canvas-wrap {
   margin: var(--space-md) 0;
   padding: var(--space-xs);
@@ -362,7 +649,7 @@
   color: var(--status-warn-text);
 }
 
-/* --- หน้าเกี่ยวกับและตรวจสอบเว็บจริง --- */
+/* --- 9. หน้าเกี่ยวกับและตรวจสอบเว็บจริง --- */
 .verify-box {
   padding: var(--space-md);
   border-radius: var(--radius-md);
@@ -407,7 +694,7 @@
   gap: var(--space-xs);
 }
 
-/* --- แถบนำทางด้านล่าง (ตำแหน่งเดิมทุกหน้า ปุ่มใหญ่ชัดเจน) --- */
+/* --- 10. แถบนำทางด้านล่าง (ตำแหน่งเดิมทุกหน้า ปุ่มใหญ่ชัดเจน) --- */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -415,22 +702,23 @@
   bottom: 0;
   z-index: 100;
   background-color: var(--bg-nav);
-  border-top: 3px solid var(--border-strong);
-  padding: 6px var(--space-xs);
+  border-top: 2px solid var(--border-subtle);
+  box-shadow: 0 -4px 18px rgba(58, 34, 15, 0.08);
+  padding: 8px var(--space-xs);
 }
 
 .bottom-nav__inner {
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 .bottom-nav__btn {
   min-height: 68px;
   padding: 8px 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 2px solid transparent;
   background-color: transparent;
   color: var(--text-secondary);
@@ -463,20 +751,7 @@
   line-height: 1.2;
 }
 
-/* ปรับขนาดจอแท็บเล็ตและคอมพิวเตอร์ */
-@media (min-width: 768px) {
-  .app-main {
-    padding-top: var(--space-lg);
-  }
-  .bottom-nav__btn {
-    flex-direction: row;
-    gap: 10px;
-    min-height: 64px;
-  }
-}
-
-
-/* --- Milestone 2: มุมชมศิลป์และมุมลับสมอง --- */
+/* --- 11. Milestone 2: มุมชมศิลป์และมุมลับสมอง (คงคลาสเดิมทั้งหมด) --- */
 .art-canvas-wrap {
   margin: var(--space-md) 0;
   padding: var(--space-xs);
@@ -511,8 +786,7 @@
   border-width: 3px;
 }
 
-
-/* --- Milestone 3: มุมบันทึกเสียงภูมิปัญญา --- */
+/* --- 12. Milestone 3: มุมบันทึกเสียงภูมิปัญญา (คงคลาสเดิมทั้งหมด) --- */
 .mic-consent-box {
   margin-top: var(--space-md);
   padding: var(--space-md);
@@ -577,4 +851,37 @@
   width: 100%;
   min-height: 54px;
   margin: var(--space-sm) 0;
+}
+
+/* --- 13. Responsive สำหรับมือถือ แท็บเล็ต และคอมพิวเตอร์ --- */
+@media (max-width: 767px) {
+  .hero-pavilion {
+    grid-template-columns: 1fr;
+  }
+  .nav-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wisdom-cover-grid {
+    grid-template-columns: 1fr;
+  }
+  .quiz-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding-top: var(--space-lg);
+  }
+  .bottom-nav__btn {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-stack::before {
+    transform: none;
+  }
 }
