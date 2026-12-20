@@ -885,3 +885,70 @@
     transform: none;
   }
 }
+/* --- Milestone 4 Hotfix: บังคับกฎ [hidden], แก้สัดส่วนภาพ และเกลาหน้าภูมิปัญญา --- */
+[hidden] {
+  display: none !important;
+}
+
+.view-home,
+.view-art,
+.view-game,
+.view-wisdom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.hero-photo-stack img,
+.museum-frame__img,
+.quiz-visual-frame img,
+.quiz-card-btn img {
+  height: auto;
+}
+
+/* ขยายปุ่มหัวข้อชวนคุยในหน้าภูมิปัญญาให้อ่านง่าย ไม่ตัดคำแปลกๆ */
+.view-wisdom .choice-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+
+/* อัปเกรดการ์ดปกภูมิปัญญา 3 ใบให้แตะเลือกหัวข้อได้จริง */
+button.wisdom-cover {
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.wisdom-cover:hover {
+  border-color: var(--border-strong);
+}
+
+button.wisdom-cover[aria-pressed="true"] {
+  border-color: var(--accent-secondary);
+  box-shadow: 0 0 0 3px var(--accent-secondary);
+}
+
+.wisdom-cover__media {
+  display: block;
+  width: 100%;
+}
+
+.wisdom-cover__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+}
+
+.wisdom-cover__title {
+  display: block;
+  line-height: 1.35;
+}
+
+.wisdom-cover__desc {
+  display: block;
+  font-weight: 400;
+  line-height: 1.45;
+}

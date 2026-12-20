@@ -5,7 +5,7 @@
  * - ห้ามแคชไฟล์เสียงที่ผู้ใช้อัดใน IndexedDB หรือ blob: URL โดยเด็ดขาด
  */
 
-const CACHE_VERSION = 'ploenwanwan-static-v4';
+const CACHE_VERSION = 'ploenwanwan-static-v5';
 
 const STATIC_ASSET_LIST = [
   '/',
