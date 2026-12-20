@@ -25,6 +25,12 @@ import {
 
 const activeBlobUrls = new Set();
 
+const COVER_SUBTITLES = [
+  'สูตรเด็ดและเคล็ดลับรสมือบ้านเรา',
+  'เรื่องเล่าวัยเยาว์ที่นึกถึงทีไรก็ยิ้มได้',
+  'คำสอนใจจากประสบการณ์ชีวิตจริง'
+];
+
 /**
  * ล้าง URL ชั่วคราวของไฟล์เสียงทั้งหมดเมื่อเปลี่ยนหน้าหรือวาดรายการใหม่ ป้องกันหน่วยความจำรั่วไหล
  */
@@ -114,32 +120,73 @@ export function createWisdomView(context) {
 
   const container = createEl('div', { className: 'view-wisdom' });
 
-  // การ์ดภาพแรงบันดาลใจ 3 หมวดหลัก (Editorial Covers)
-  const featuredCovers = WISDOM_TOPICS.slice(0, 3).map((topic) =>
-    createEl('article', { className: 'wisdom-cover' }, [
-      createEl('div', { className: 'wisdom-cover__media' }, [
-        createEl('img', {
-          attrs: {
-            src: topic.imageSrc,
-            alt: topic.imageAlt,
-            width: '480',
-            height: '360',
-            decoding: 'async'
-          }
-        })
-      ]),
-      createEl('div', { className: 'wisdom-cover__caption' }, [
-        createEl('h3', { className: 'wisdom-cover__title', text: topic.label }),
-        createEl('p', { className: 'wisdom-cover__desc', text: 'ฝากเสียงเล่าเรื่องเก็บไว้ในเครื่องให้ลูกหลานฟัง' })
-      ])
-    ])
-  );
-
   const topicPromptText = createEl('p', {
     id: 'wisdom-topic-prompt',
     className: 'body-text',
     text: `คำถามชวนเล่า: ${selectedTopic.prompt}`
   });
+
+  // การ์ดภาพปก 3 หมวดหลัก (แตะเพื่อเลือกหัวข้อได้จริง)
+  const featuredCovers = WISDOM_TOPICS.slice(0, 3).map((topic, idx) =>
+    createEl(
+      'button',
+      {
+        className: 'wisdom-cover',
+        attrs: {
+          type: 'button',
+          'aria-pressed': idx === 0 ? 'true' : 'false'
+        },
+        events: {
+          click: () => selectTopicByIndex(idx)
+        }
+      },
+      [
+        createEl('span', { className: 'wisdom-cover__media' }, [
+          createEl('img', {
+            attrs: {
+              src: topic.imageSrc,
+              alt: '',
+              width: '480',
+              height: '360',
+              decoding: 'async'
+            }
+          })
+        ]),
+        createEl('span', { className: 'wisdom-cover__caption' }, [
+          createEl('span', { className: 'wisdom-cover__title', text: topic.label }),
+          createEl('span', { className: 'wisdom-cover__desc', text: COVER_SUBTITLES[idx] })
+        ])
+      ]
+    )
+  );
+
+  // ปุ่มเลือกหัวข้อชวนคุยทั้ง 5 หัวข้อ
+  const topicButtons = WISDOM_TOPICS.map((topic, idx) =>
+    createEl('button', {
+      className: 'choice-btn choice-btn--center',
+      text: topic.label,
+      attrs: {
+        type: 'button',
+        'aria-pressed': idx === 0 ? 'true' : 'false'
+      },
+      events: {
+        click: () => selectTopicByIndex(idx)
+      }
+    })
+  );
+
+  function selectTopicByIndex(idx) {
+    const topic = WISDOM_TOPICS[idx] || WISDOM_TOPICS[0];
+    selectedTopic = topic;
+    topicButtons.forEach((b, i) => {
+      b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+    });
+    featuredCovers.forEach((card, i) => {
+      card.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+    });
+    setText(topicPromptText, `คำถามชวนเล่า: ${topic.prompt}`);
+    context.announce(`เลือกหัวข้อ ${topic.label}`);
+  }
 
   const titleInput = createEl('input', {
     id: 'wisdom-title-input',
@@ -274,28 +321,6 @@ export function createWisdomView(context) {
     micConsentBox.hidden = true;
     recordingPanel.hidden = false;
   }
-
-  const topicButtons = WISDOM_TOPICS.map((topic, idx) => {
-    const btn = createEl('button', {
-      className: 'choice-btn choice-btn--center',
-      text: topic.label,
-      attrs: {
-        type: 'button',
-        'aria-pressed': idx === 0 ? 'true' : 'false'
-      }
-    });
-
-    btn.addEventListener('click', () => {
-      selectedTopic = topic;
-      topicButtons.forEach((b, i) => {
-        b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
-      });
-      setText(topicPromptText, `คำถามชวนเล่า: ${topic.prompt}`);
-      context.announce(`เลือกหัวข้อ ${topic.label}`);
-    });
-
-    return btn;
-  });
 
   async function renderVoiceLibrary() {
     for (const url of activeBlobUrls) {
