@@ -1,11 +1,10 @@
 /**
  * มุมที่ 3: ลับสมองวิถีไทย (Gentle Brain Games — ไม่จับเวลา ไม่มีคำว่าแพ้)
  * - รองรับ 2 หมวด: ทายสุภาษิตคำพังเพย (6 ข้อ) และ ทายลวดลายศิลป์ไทย (5 ข้อ)
- * - ใช้การแตะเลือกจาก 3 ปุ่มขนาดใหญ่ พร้อมเสียงระนาดให้กำลังใจจาก Web Audio API
+ * - ใช้การ์ดภาพเลือกหมวดและกรอบไม้สักแสดงภาพลายไทยความละเอียดสูง ด้วย Pure DOM API
  */
 import { clearEl, createEl, setText } from '../security/dom.js';
 import { PATTERN_QUESTIONS, PROVERB_QUESTIONS } from '../data/m2-content.js';
-import { renderThaiArtMotif } from '../services/art-renderer.js';
 import { speakThai, stopSpeaking } from '../services/speech.js';
 import { playGentleChime, playSoftEncourageTone } from '../services/audio.js';
 
@@ -26,18 +25,23 @@ export function createGameView(context) {
   const questionCounter = createEl('p', { className: 'sub-title' });
   const questionTitle = createEl('h3', { id: 'game-question-heading', className: 'section-title' });
 
-  const motifWrap = createEl('div', { className: 'art-canvas-wrap', attrs: { hidden: true } });
-  const motifCanvas = createEl('canvas', {
-    id: 'game-motif-canvas',
-    className: 'art-canvas',
+  const firstPattern = PATTERN_QUESTIONS[0];
+  const motifImg = createEl('img', {
+    id: 'game-motif-image',
     attrs: {
-      width: '900',
-      height: '520',
-      role: 'img',
-      'aria-label': 'ภาพลวดลายศิลปะไทยสำหรับทายชื่อ'
+      src: firstPattern.imageSrc,
+      alt: firstPattern.imageAlt,
+      width: '560',
+      height: '560',
+      decoding: 'async'
     }
   });
-  motifWrap.appendChild(motifCanvas);
+
+  const motifWrap = createEl(
+    'div',
+    { className: 'quiz-visual-box', attrs: { hidden: true } },
+    [createEl('figure', { className: 'quiz-visual-frame' }, [motifImg])]
+  );
 
   const choicesContainer = createEl('div', { className: 'choice-list' });
   const feedbackBox = createEl('div', {
@@ -67,19 +71,47 @@ export function createGameView(context) {
     attrs: { type: 'button', hidden: true }
   });
 
-  const btnModeProverbs = createEl('button', {
-    id: 'btn-mode-proverbs',
-    className: 'choice-btn choice-btn--center',
-    text: 'ทายสุภาษิตคำพังเพย',
-    attrs: { type: 'button', 'aria-pressed': 'true' }
-  });
+  const btnModeProverbs = createEl(
+    'button',
+    {
+      id: 'btn-mode-proverbs',
+      className: 'quiz-card-btn choice-btn choice-btn--center',
+      attrs: { type: 'button', 'aria-pressed': 'true' }
+    },
+    [
+      createEl('img', {
+        attrs: {
+          src: '/assets/images/art-rodnam.png',
+          alt: '',
+          width: '300',
+          height: '300',
+          decoding: 'async'
+        }
+      }),
+      createEl('span', { text: 'ทายสุภาษิตคำพังเพย' })
+    ]
+  );
 
-  const btnModePatterns = createEl('button', {
-    id: 'btn-mode-patterns',
-    className: 'choice-btn choice-btn--center',
-    text: 'ทายลวดลายศิลป์ไทย',
-    attrs: { type: 'button', 'aria-pressed': 'false' }
-  });
+  const btnModePatterns = createEl(
+    'button',
+    {
+      id: 'btn-mode-patterns',
+      className: 'quiz-card-btn choice-btn choice-btn--center',
+      attrs: { type: 'button', 'aria-pressed': 'false' }
+    },
+    [
+      createEl('img', {
+        attrs: {
+          src: '/assets/images/game-prachamyam.png',
+          alt: '',
+          width: '300',
+          height: '300',
+          decoding: 'async'
+        }
+      }),
+      createEl('span', { text: 'ทายลวดลายศิลป์ไทย' })
+    ]
+  );
 
   function getQuestionList() {
     return activeMode === 'patterns' ? PATTERN_QUESTIONS : PROVERB_QUESTIONS;
@@ -110,10 +142,10 @@ export function createGameView(context) {
     setText(questionCounter, `${modeLabel} • ข้อที่ ${questionIndex + 1} จาก ${list.length}`);
     setText(questionTitle, item.prompt);
 
-    if (activeMode === 'patterns' && item.motifKey) {
+    if (activeMode === 'patterns' && item.imageSrc) {
       motifWrap.hidden = false;
-      renderThaiArtMotif(motifCanvas, item.motifKey);
-      motifCanvas.setAttribute('aria-label', `ภาพลวดลายไทยสำหรับคำถามข้อที่ ${questionIndex + 1}`);
+      motifImg.setAttribute('src', item.imageSrc);
+      motifImg.setAttribute('alt', item.imageAlt || `ภาพลวดลายไทยสำหรับคำถามข้อที่ ${questionIndex + 1}`);
     } else {
       motifWrap.hidden = true;
     }
@@ -234,7 +266,7 @@ export function createGameView(context) {
       }),
       createEl(
         'div',
-        { className: 'choice-grid', attrs: { role: 'group', 'aria-label': 'เลือกหมวดเกมลับสมอง' } },
+        { className: 'quiz-card-grid', attrs: { role: 'group', 'aria-label': 'เลือกหมวดเกมลับสมอง' } },
         [btnModeProverbs, btnModePatterns]
       )
     ]

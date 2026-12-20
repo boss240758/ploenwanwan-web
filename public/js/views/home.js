@@ -1,10 +1,10 @@
 /**
- * มุมที่ 1: หน้าแรก (รับอรุณ, เกร็ดศิลป์ไทยประจำวัน และสตูดิโอการ์ดสวัสดีลายไทย)
+ * มุมที่ 1: หน้าแรก (Hero ชานเรือน, เมนูทางลัด 4 การ์ดใหญ่, เกร็ดศิลป์ไทย และสตูดิโอการ์ดสวัสดี)
  * - สร้างหน้าจอทั้งหมดด้วย Pure DOM API (ห้าม innerHTML / inline style)
  * - ข้อความที่ผู้ใช้พิมพ์บนการ์ดผ่าน sanitizePlainText และวาดด้วย Canvas fillText เท่านั้น
  */
 import { APP_CONFIG, logDevError } from '../config.js';
-import { createEl, setText } from '../security/dom.js';
+import { createEl, createSvgEl, setText } from '../security/dom.js';
 import { sanitizePlainText } from '../security/validators.js';
 import {
   DAILY_ART_FACTS,
@@ -13,6 +13,25 @@ import {
   getTodayCultureBundle
 } from '../data/culture.js';
 import { isSpeechSupported, speakThai, stopSpeaking } from '../services/speech.js';
+
+/**
+ * สร้างไอคอน SVG ด้วย createSvgEl (Pure DOM API — ผ่าน Trusted Types)
+ * @param {string} pathData
+ * @param {string} className
+ * @returns {SVGElement}
+ */
+function buildIconSvg(pathData, className) {
+  return createSvgEl(
+    'svg',
+    {
+      class: className,
+      viewBox: '0 0 24 24',
+      'aria-hidden': 'true',
+      focusable: 'false'
+    },
+    [createSvgEl('path', { d: pathData, fill: 'currentColor' })]
+  );
+}
 
 /**
  * ตัดคำภาษาไทยให้พอดีความกว้าง Canvas ด้วย Intl.Segmenter มาตรฐานของเบราว์เซอร์
@@ -66,7 +85,6 @@ function drawLotusEmblem(ctx, cx, cy, accentColor) {
   ctx.save();
   ctx.translate(cx, cy);
 
-  // กลีบข้างซ้าย-ขวาชั้นนอก
   ctx.fillStyle = '#D98B48';
   ctx.beginPath();
   ctx.moveTo(0, 32);
@@ -80,7 +98,6 @@ function drawLotusEmblem(ctx, cx, cy, accentColor) {
   ctx.quadraticCurveTo(24, -4, 0, 32);
   ctx.fill();
 
-  // กลีบข้างซ้าย-ขวาชั้นกลาง
   ctx.fillStyle = accentColor;
   ctx.globalAlpha = 0.78;
   ctx.beginPath();
@@ -95,7 +112,6 @@ function drawLotusEmblem(ctx, cx, cy, accentColor) {
   ctx.quadraticCurveTo(8, -16, 0, 28);
   ctx.fill();
 
-  // กลีบกลาง
   ctx.globalAlpha = 1;
   ctx.fillStyle = accentColor;
   ctx.beginPath();
@@ -104,7 +120,6 @@ function drawLotusEmblem(ctx, cx, cy, accentColor) {
   ctx.quadraticCurveTo(24, -12, 0, 28);
   ctx.fill();
 
-  // เกสรทอง
   ctx.fillStyle = '#F6D07A';
   ctx.beginPath();
   ctx.arc(0, -4, 9, 0, Math.PI * 2);
@@ -128,11 +143,9 @@ function renderGreetingCanvas(canvas, state) {
   const height = canvas.height;
   const theme = DAY_THEMES[state.dayIndex] || DAY_THEMES[0];
 
-  // พื้นหลังสีประจำวันโทนอบอุ่นสบายตา
   ctx.fillStyle = theme.cardBg;
   ctx.fillRect(0, 0, width, height);
 
-  // กรอบลายไทยสองชั้น
   ctx.strokeStyle = theme.cardBorder;
   ctx.lineWidth = 14;
   ctx.strokeRect(24, 24, width - 48, height - 48);
@@ -141,7 +154,6 @@ function renderGreetingCanvas(canvas, state) {
   ctx.lineWidth = 4;
   ctx.strokeRect(44, 44, width - 88, height - 88);
 
-  // ลวดลายมุมกรอบทั้ง 4 มุม
   const corners = [
     [62, 62],
     [width - 62, 62],
@@ -155,17 +167,14 @@ function renderGreetingCanvas(canvas, state) {
     ctx.fill();
   }
 
-  // ดอกบัวประดับด้านบน
   drawLotusEmblem(ctx, width / 2, 134, theme.accentColor);
 
-  // หัวเรื่องวันประจำสัปดาห์
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.accentColor;
   ctx.font = '700 44px Sarabun, Leelawadee UI, Tahoma, sans-serif';
   ctx.fillText(`สวัสดี${theme.dayName}`, width / 2, 224);
 
-  // เส้นคั่นสีทอง
   ctx.strokeStyle = '#C89B54';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -173,7 +182,6 @@ function renderGreetingCanvas(canvas, state) {
   ctx.lineTo(width / 2 + 140, 262);
   ctx.stroke();
 
-  // ข้อความคำอวยพร (คัดกรองและตัดบรรทัดภาษาไทย)
   const mainMessage = state.customNote
     ? sanitizePlainText(state.customNote, APP_CONFIG.LIMITS.MAX_CARD_TEXT_LENGTH)
     : state.wishText;
@@ -188,7 +196,6 @@ function renderGreetingCanvas(canvas, state) {
     ctx.fillText(line, width / 2, startY + index * lineHeight);
   });
 
-  // แถบล่างแสดงชื่อแอป (ไม่ใส่ข้อมูลส่วนตัว)
   ctx.fillStyle = theme.badgeBg;
   ctx.fillRect(60, height - 116, width - 120, 52);
 
@@ -253,28 +260,160 @@ export function createHomeView(context) {
     thaiDateText: bundle.thaiDateText
   };
 
-  // --- ส่วนที่ 1: การ์ดทักทายรับอรุณ ---
+  // --- ส่วนที่ 1: Hero ชานเรือนไทย + กรอบภาพวิหารซ้อน 2 ชั้น ---
+  const btnHeroVerify = createEl(
+    'button',
+    {
+      className: 'btn btn-primary',
+      attrs: { type: 'button' },
+      events: {
+        click: () => {
+          const verifyBtn = document.getElementById('btn-open-verify');
+          if (verifyBtn instanceof HTMLElement) {
+            verifyBtn.click();
+          }
+        }
+      }
+    },
+    [
+      buildIconSvg(
+        'M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3zm-1 14l-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 7z',
+        'icon-svg'
+      ),
+      createEl('span', { text: 'ตรวจเว็บจริง' })
+    ]
+  );
+
+  const btnHeroDailyArt = createEl(
+    'button',
+    {
+      className: 'btn btn-outline',
+      attrs: { type: 'button' },
+      events: {
+        click: () => {
+          const target = document.getElementById('daily-art-title');
+          if (target instanceof HTMLElement) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+    },
+    [
+      buildIconSvg(
+        'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z',
+        'icon-svg'
+      ),
+      createEl('span', { text: 'อ่านเกร็ดศิลป์วันนี้' })
+    ]
+  );
+
+  const heroContent = createEl('div', { className: 'hero-pavilion__content' }, [
+    createEl('span', {
+      className: 'badge',
+      text: `${bundle.dayTheme.dayName} • ${bundle.dayTheme.colorName}`
+    }),
+    createEl('h2', {
+      id: 'home-welcome-heading',
+      className: 'hero-pavilion__title',
+      text: bundle.timeGreeting
+    }),
+    createEl('p', {
+      className: 'hero-pavilion__subtitle',
+      text: `วันนี้ตรงกับ${bundle.thaiDateText}`
+    }),
+    createEl('p', {
+      className: 'body-text',
+      text: 'ขอเชิญพักผ่อนสบายๆ ที่ชานเรือน เพลินวันวาน ชมศิลป์ไทย ลับสมอง และบันทึกเสียงเล่าเรื่องอย่างปลอดภัยครับ'
+    }),
+    createEl('div', { className: 'btn-group' }, [btnHeroVerify, btnHeroDailyArt])
+  ]);
+
+  const heroPhoto = createEl('figure', { className: 'hero-photo-stack' }, [
+    createEl('img', {
+      attrs: {
+        src: '/assets/images/hero-temple.png',
+        alt: 'ภาพวิหารไม้สถาปัตยกรรมล้านนา บรรยากาศชานเรือนไทยอันสงบและอบอุ่น',
+        width: '800',
+        height: '600',
+        decoding: 'async'
+      }
+    })
+  ]);
+
   const welcomeCard = createEl(
     'section',
     {
-      className: `card card--highlight day-theme-${bundle.dayTheme.dayIndex}`,
+      className: `hero-pavilion day-theme-${bundle.dayTheme.dayIndex}`,
       attrs: { 'aria-labelledby': 'home-welcome-heading' }
     },
-    [
-      createEl('span', {
-        className: 'badge',
-        text: `${bundle.dayTheme.dayName} • ${bundle.dayTheme.colorName}`
-      }),
-      createEl('h2', {
-        id: 'home-welcome-heading',
-        className: 'section-title',
-        text: bundle.timeGreeting
-      }),
-      createEl('p', {
-        className: 'body-text',
-        text: `วันนี้ตรงกับ${bundle.thaiDateText} ขอเชิญพักผ่อนสบายๆ ที่ชานเรือน เพลินวันวาน ครับ`
-      })
-    ]
+    [heroContent, heroPhoto]
+  );
+
+  // --- ส่วนที่ 1.5: ทางลัดเมนูหลัก 4 การ์ดใหญ่แบบในภาพต้นแบบ ---
+  const quickTileItems = [
+    {
+      view: 'home',
+      label: 'หน้าแรก',
+      active: true,
+      iconPath: 'M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z'
+    },
+    {
+      view: 'art',
+      label: 'ชมศิลป์',
+      active: false,
+      iconPath:
+        'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.17-.6-1.6-.36-.42-.58-.96-.58-1.56 0-1.38 1.12-2.5 2.5-2.5H18c2.21 0 4-1.79 4-4 0-4.42-4.48-7.84-10-7.84z'
+    },
+    {
+      view: 'game',
+      label: 'ลับสมอง',
+      active: false,
+      iconPath: 'M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2 18h4v2h-4v-2z'
+    },
+    {
+      view: 'wisdom',
+      label: 'ภูมิปัญญา',
+      active: false,
+      iconPath:
+        'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z'
+    }
+  ];
+
+  const quickNavSection = createEl(
+    'section',
+    {
+      className: 'nav-tiles',
+      attrs: { 'aria-label': 'ทางลัดเลือกมุมกิจกรรมหลัก' }
+    },
+    quickTileItems.map((item) =>
+      createEl(
+        'button',
+        {
+          className: item.active ? 'nav-tile nav-tile--active' : 'nav-tile',
+          dataset: { quickNav: item.view },
+          attrs: {
+            type: 'button',
+            'aria-label': `ไปที่มุม ${item.label}`
+          },
+          events: {
+            click: () => {
+              if (item.view === 'home') {
+                const target = document.getElementById('daily-art-title');
+                if (target instanceof HTMLElement) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                return;
+              }
+              const navBtn = document.querySelector(`.bottom-nav__btn[data-view="${item.view}"]`);
+              if (navBtn instanceof HTMLElement) {
+                navBtn.click();
+              }
+            }
+          }
+        },
+        [buildIconSvg(item.iconPath, 'nav-tile__icon'), createEl('span', { text: item.label })]
+      )
+    )
   );
 
   // --- ส่วนที่ 2: เกร็ดศิลปวัฒนธรรมไทยประจำวัน ---
@@ -443,7 +582,6 @@ export function createHomeView(context) {
     greetingCanvas.setAttribute('aria-label', `ภาพการ์ดสวัสดี${activeTheme.dayName}: ${activeText}`);
   }
 
-  // ปุ่มเลือกวันทั้ง 7 วัน
   const dayButtons = DAY_THEMES.map((day) => {
     const btn = createEl('button', {
       className: 'choice-btn choice-btn--center',
@@ -469,7 +607,6 @@ export function createHomeView(context) {
     return btn;
   });
 
-  // ปุ่มเลือกคำอวยพรสำเร็จรูป
   const wishButtons = GREETING_WISHES.map((wish, index) => {
     const btn = createEl('button', {
       className: 'choice-btn',
@@ -494,7 +631,6 @@ export function createHomeView(context) {
     return btn;
   });
 
-  // ช่องพิมพ์คำอวยพรเพิ่มเติม (ทางเลือก — คัดกรองด้วย sanitizePlainText เสมอ)
   const customInput = createEl('input', {
     id: 'custom-greeting-input',
     className: 'text-input',
@@ -567,6 +703,7 @@ export function createHomeView(context) {
   );
 
   container.appendChild(welcomeCard);
+  container.appendChild(quickNavSection);
   container.appendChild(dailyArtCard);
   container.appendChild(greetingCardSection);
 

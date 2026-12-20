@@ -1,11 +1,10 @@
 /**
- * มุมที่ 2: ชมศิลป์และฟังเพลิน (Virtual Heritage Tour + Pure Web Audio Thai Melody)
- * - พาชมลวดลายและศิลปกรรมไทยทีละจุดด้วยปุ่มใหญ่ ไม่ต้องจีบนิ้วซูม
+ * มุมที่ 2: ชมศิลป์และฟังเพลิน (Museum Frame Gallery + Pure Web Audio Thai Melody)
+ * - แสดงภาพศิลปะไทยความละเอียดสูงในกรอบไม้สักพร้อมแผ่นอ่านโค้งถนอมสายตา
  * - มีเสียงบรรยายภาษาไทยแบบลื่นไหล และเสียงระนาดบรรเลงเบาๆ จาก Pure Web Audio API
  */
-import { createEl, setText } from '../security/dom.js';
+import { createEl, createSvgEl, setText } from '../security/dom.js';
 import { ART_TOUR_STOPS } from '../data/m2-content.js';
-import { renderThaiArtMotif } from '../services/art-renderer.js';
 import { isSpeechSupported, speakThai, stopSpeaking } from '../services/speech.js';
 import {
   isAmbientPlaying,
@@ -13,6 +12,28 @@ import {
   startAmbientThaiMelody,
   stopAmbientThaiMelody
 } from '../services/audio.js';
+
+/**
+ * สร้างไอคอนหูฟัง SVG ด้วย Pure DOM API
+ * @returns {SVGElement}
+ */
+function createHeadphoneIcon() {
+  return createSvgEl(
+    'svg',
+    {
+      class: 'icon-svg',
+      viewBox: '0 0 24 24',
+      'aria-hidden': 'true',
+      focusable: 'false'
+    },
+    [
+      createSvgEl('path', {
+        d: 'M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z',
+        fill: 'currentColor'
+      })
+    ]
+  );
+}
 
 /**
  * สร้างหน้าจอมุมชมศิลป์
@@ -24,20 +45,24 @@ export function createArtView(context) {
   let isNarrating = false;
 
   const container = createEl('div', { className: 'view-art' });
+  const initialStop = ART_TOUR_STOPS[0];
 
   const stopBadge = createEl('span', { className: 'badge' });
   const stopTitle = createEl('h2', { id: 'art-tour-heading', className: 'section-title' });
   const stopSubtitle = createEl('p', { className: 'sub-title' });
-  const artCanvas = createEl('canvas', {
-    id: 'art-tour-canvas',
-    className: 'art-canvas',
+
+  const artworkImg = createEl('img', {
+    id: 'art-tour-image',
+    className: 'museum-frame__img',
     attrs: {
-      width: '900',
-      height: '520',
-      role: 'img',
-      'aria-label': 'ภาพประกอบศิลปะไทย'
+      src: initialStop.imageSrc,
+      alt: initialStop.imageAlt,
+      width: '640',
+      height: '640',
+      decoding: 'async'
     }
   });
+
   const narrationText = createEl('p', { className: 'body-text' });
   const detailText = createEl('p', { className: 'body-text' });
   const sourceCreditEl = createEl('p', { className: 'source-credit' });
@@ -47,12 +72,16 @@ export function createArtView(context) {
     attrs: { hidden: true }
   });
 
-  const btnNarrate = createEl('button', {
-    id: 'btn-art-narrate',
-    className: 'btn btn-primary',
-    text: 'ฟังเสียงบรรยาย',
-    attrs: { type: 'button', 'aria-pressed': 'false' }
-  });
+  const btnNarrateLabel = createEl('span', { text: 'ฟังเสียงบรรยาย' });
+  const btnNarrate = createEl(
+    'button',
+    {
+      id: 'btn-art-narrate',
+      className: 'btn btn-primary reading-sheet__audio-fab',
+      attrs: { type: 'button', 'aria-pressed': 'false' }
+    },
+    [createHeadphoneIcon(), btnNarrateLabel]
+  );
 
   const btnAmbient = createEl('button', {
     id: 'btn-art-ambient',
@@ -101,7 +130,7 @@ export function createArtView(context) {
   function updateNarrateButton(speaking) {
     isNarrating = speaking;
     btnNarrate.setAttribute('aria-pressed', speaking ? 'true' : 'false');
-    setText(btnNarrate, speaking ? 'หยุดเสียงบรรยาย' : 'ฟังเสียงบรรยาย');
+    setText(btnNarrateLabel, speaking ? 'หยุดเสียงบรรยาย' : 'ฟังเสียงบรรยาย');
   }
 
   function updateAmbientButton(playing) {
@@ -118,8 +147,8 @@ export function createArtView(context) {
     setText(detailText, `จุดชวนสังเกต: ${stop.detailPoint}`);
     setText(sourceCreditEl, stop.sourceCredit);
 
-    renderThaiArtMotif(artCanvas, stop.motifKey);
-    artCanvas.setAttribute('aria-label', `ภาพศิลปะไทยเรื่อง ${stop.title}`);
+    artworkImg.setAttribute('src', stop.imageSrc);
+    artworkImg.setAttribute('alt', stop.imageAlt);
 
     stopPickButtons.forEach((btn, idx) => {
       btn.setAttribute('aria-pressed', idx === currentIndex ? 'true' : 'false');
@@ -198,22 +227,28 @@ export function createArtView(context) {
 
   renderCurrentStop();
 
-  const tourCard = createEl(
+  // เวทีกรอบไม้สัก + แผ่นอ่านโค้งพร้อมปุ่มฟังเสียงลอยกึ่งกลาง
+  const galleryStage = createEl(
     'section',
     {
-      className: 'card',
+      className: 'gallery-stage',
       attrs: { 'aria-labelledby': 'art-tour-heading' }
     },
     [
-      stopBadge,
-      stopTitle,
-      stopSubtitle,
-      createEl('div', { className: 'art-canvas-wrap' }, [artCanvas]),
-      createEl('div', { className: 'btn-group' }, [btnNarrate, btnAmbient, btnPrev, btnNext]),
-      feedbackBanner,
-      narrationText,
-      createEl('div', { className: 'reflection-box' }, [detailText]),
-      sourceCreditEl
+      createEl('div', { className: 'museum-frame-wrap' }, [
+        createEl('figure', { className: 'museum-frame' }, [artworkImg])
+      ]),
+      createEl('div', { className: 'reading-sheet' }, [
+        btnNarrate,
+        stopBadge,
+        stopTitle,
+        stopSubtitle,
+        narrationText,
+        createEl('div', { className: 'reflection-box' }, [detailText]),
+        sourceCreditEl,
+        createEl('div', { className: 'btn-group' }, [btnAmbient, btnPrev, btnNext]),
+        feedbackBanner
+      ])
     ]
   );
 
@@ -237,7 +272,7 @@ export function createArtView(context) {
     ]
   );
 
-  container.appendChild(tourCard);
+  container.appendChild(galleryStage);
   container.appendChild(quickPickCard);
 
   return container;
